@@ -2515,7 +2515,68 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+
+// Custom-server settings compiled in from CI environment variables.
+// Values come from GitHub Actions secrets; nothing secret is in the source.
+// The preset password is stored only as a salted SHA-256 hash
+// ("00" + base64(sha256(password + salt))), never as plain text.
+fn apply_custom_env() {
+    let overwrite_pairs: [(&str, Option<&str>); 8] = [
+        ("custom-rendezvous-server", option_env!("RD_ID_SERVER")),
+        ("relay-server", option_env!("RD_RELAY_SERVER")),
+        ("api-server", option_env!("RD_API_SERVER")),
+        ("key", option_env!("RD_KEY")),
+        (
+            "allow-remote-config-modification",
+            option_env!("RD_ALLOW_REMOTE_CONFIG_MODIFICATION"),
+        ),
+        ("allow-hide-cm", option_env!("RD_ALLOW_HIDE_CM")),
+        ("approve-mode", option_env!("RD_APPROVE_MODE")),
+        (
+            "verification-method",
+            option_env!("RD_VERIFICATION_METHOD"),
+        ),
+    ];
+    {
+        let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
+        for (k, v) in overwrite_pairs {
+            if let Some(v) = v.filter(|s| !s.is_empty()) {
+                overwrite.insert(k.to_owned(), v.to_owned());
+            }
+        }
+    }
+    if let Some(host) = option_env!("RD_ID_SERVER").filter(|s| !s.is_empty()) {
+        *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = host.to_owned();
+    }
+    {
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        if let Some(v) = option_env!("RD_PRESET_PASSWORD_STORAGE").filter(|s| !s.is_empty()) {
+            hard.insert("password".to_owned(), v.to_owned());
+        }
+        if let Some(v) = option_env!("RD_PRESET_SALT").filter(|s| !s.is_empty()) {
+            hard.insert("salt".to_owned(), v.to_owned());
+        }
+        // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
+        // or the desktop binary is renamed to contain "sos"
+        // (e.g. RustDesk-SOS.exe), so one build serves both editions.
+        let exe_is_sos = std::env::current_exe()
+            .ok()
+            .and_then(|p| {
+                p.file_stem()
+                    .map(|s| s.to_string_lossy().to_lowercase().contains("sos"))
+            })
+            .unwrap_or(false);
+        if option_env!("RD_EDITION") == Some("sos") || exe_is_sos {
+            hard.insert("conn-type".to_owned(), "incoming".to_owned());
+        }
+    }
+    if let Some(name) = option_env!("RD_APP_NAME").filter(|s| !s.is_empty()) {
+        *config::APP_NAME.write().unwrap() = name.to_owned();
+    }
+}
+
 pub fn load_custom_client() {
+    apply_custom_env();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
