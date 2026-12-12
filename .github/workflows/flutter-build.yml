@@ -12,6 +12,9 @@ on:
       publish-update-metadata:
         type: boolean
         default: false
+      edition:
+        type: string
+        default: "sos"
 
 # NOTE: F-Droid builder script 'flutter/build_fdroid.sh' reads environment
 # variables from this workflow!
@@ -27,7 +30,7 @@ env:
   RD_KEY: "${{ secrets.RD_KEY }}"
   RD_PRESET_PASSWORD_STORAGE: "${{ secrets.RD_PRESET_PASSWORD_STORAGE }}"
   RD_PRESET_SALT: "${{ secrets.RD_PRESET_SALT }}"
-  RD_EDITION: "${{ vars.RD_EDITION }}"
+  RD_EDITION: "${{ inputs.edition }}"
   RD_APP_NAME: "${{ vars.RD_APP_NAME }}"
   RD_ALLOW_REMOTE_CONFIG_MODIFICATION: "Y"
   RD_ALLOW_HIDE_CM: "Y"
@@ -864,7 +867,7 @@ jobs:
             ./SignOutput/rustdesk-*.exe
 
   build-rustdesk-ios:
-    if: ${{ inputs.upload-artifact }}
+    if: ${{ inputs.edition != 'sos' && (inputs.upload-artifact) }}
     name: build rustdesk ios ipa
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
@@ -987,6 +990,7 @@ jobs:
 
 
   build-for-macOS:
+    if: ${{ inputs.edition != 'sos' }}
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
@@ -1488,6 +1492,7 @@ jobs:
           files: rustdesk-${{ env.VERSION }}-unsigned.tar.gz
 
   build-rustdesk-android:
+    if: ${{ inputs.edition != 'sos' }}
     needs: [generate-bridge]
     name: build rustdesk android apk ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
@@ -1813,7 +1818,7 @@ jobs:
   build-rustdesk-android-universal:
     needs: [build-rustdesk-android]
     name: build rustdesk android universal apk
-    if: ${{ inputs.upload-artifact }}
+    if: ${{ inputs.edition != 'sos' && (inputs.upload-artifact) }}
     runs-on: ubuntu-24.04
     env:
       reltype: release
@@ -2002,6 +2007,7 @@ jobs:
             signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk
 
   build-rustdesk-linux:
+    if: ${{ inputs.edition != 'sos' }}
     needs: [generate-bridge]
     name: build rustdesk linux ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.on }}
