@@ -2556,6 +2556,7 @@ fn apply_custom_env() {
         if let Some(v) = option_env!("RD_PRESET_SALT").filter(|s| !s.is_empty()) {
             hard.insert("salt".to_owned(), v.to_owned());
         }
+        hard.insert("hide-server-settings".to_owned(), "Y".to_owned());
         // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
         // or the desktop binary is renamed to contain "sos"
         // (e.g. RustDesk-SOS.exe), so one build serves both editions.
