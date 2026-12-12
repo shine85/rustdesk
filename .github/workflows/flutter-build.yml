@@ -21,6 +21,18 @@ on:
 # in this file!
 
 env:
+  RD_ID_SERVER: "${{ secrets.RD_ID_SERVER }}"
+  RD_RELAY_SERVER: "${{ secrets.RD_RELAY_SERVER }}"
+  RD_API_SERVER: "${{ secrets.RD_API_SERVER }}"
+  RD_KEY: "${{ secrets.RD_KEY }}"
+  RD_PRESET_PASSWORD_STORAGE: "${{ secrets.RD_PRESET_PASSWORD_STORAGE }}"
+  RD_PRESET_SALT: "${{ secrets.RD_PRESET_SALT }}"
+  RD_EDITION: "${{ vars.RD_EDITION }}"
+  RD_APP_NAME: "${{ vars.RD_APP_NAME }}"
+  RD_ALLOW_REMOTE_CONFIG_MODIFICATION: "Y"
+  RD_ALLOW_HIDE_CM: "Y"
+  RD_APPROVE_MODE: "password"
+  RD_VERIFICATION_METHOD: "use-permanent-password"
   SCITER_RUST_VERSION: "1.75" # https://github.com/rustdesk/rustdesk/discussions/7503, also 1.78 has ABI change which causes our sciter version not working, https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
   RUST_VERSION: "1.75" # sciter failed on m1 with 1.78 because of https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
   MAC_RUST_VERSION: "1.81" # 1.81 is requred for macos, because of https://github.com/yury/cidre requires 1.81
