@@ -2557,6 +2557,7 @@ fn apply_custom_env() {
             hard.insert("salt".to_owned(), v.to_owned());
         }
         hard.insert("hide-server-settings".to_owned(), "Y".to_owned());
+        hard.insert("enable-check-update".to_owned(), "N".to_owned());
         // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
         // or the desktop binary is renamed to contain "sos"
         // (e.g. RustDesk-SOS.exe), so one build serves both editions.
