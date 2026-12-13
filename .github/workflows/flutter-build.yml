@@ -1686,6 +1686,7 @@ jobs:
           FLUTTER_SDK="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           echo "Flutter SDK: $FLUTTER_SDK"
           grep -rl --include='*.gradle' 'mavenCentral()' "$FLUTTER_SDK/packages/flutter_tools/gradle" 2>/dev/null | while read -r f; do echo "Patching $f"; sed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" "$f"; done || true
+          find "$FLUTTER_SDK/packages/flutter_tools/gradle" -name '*.gradle' -exec sed -i "s|repositories {|repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" {} +
           grep -rn "maven" "$FLUTTER_SDK/packages/flutter_tools/gradle/build.gradle" 2>/dev/null || true
           mkdir -p ~/.gradle
           cat > ~/.gradle/init.gradle <<'EOF'
@@ -1741,6 +1742,7 @@ jobs:
           FLUTTER_SDK="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           echo "Flutter SDK: $FLUTTER_SDK"
           grep -rl --include='*.gradle' 'mavenCentral()' "$FLUTTER_SDK/packages/flutter_tools/gradle" 2>/dev/null | while read -r f; do echo "Patching $f"; sed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" "$f"; done || true
+          find "$FLUTTER_SDK/packages/flutter_tools/gradle" -name '*.gradle' -exec sed -i "s|repositories {|repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" {} +
           grep -rn "maven" "$FLUTTER_SDK/packages/flutter_tools/gradle/build.gradle" 2>/dev/null || true
           mkdir -p ~/.gradle
           cat > ~/.gradle/init.gradle <<'EOF'
@@ -1977,6 +1979,7 @@ jobs:
           FLUTTER_SDK="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           echo "Flutter SDK: $FLUTTER_SDK"
           grep -rl --include='*.gradle' 'mavenCentral()' "$FLUTTER_SDK/packages/flutter_tools/gradle" 2>/dev/null | while read -r f; do echo "Patching $f"; sed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" "$f"; done || true
+          find "$FLUTTER_SDK/packages/flutter_tools/gradle" -name '*.gradle' -exec sed -i "s|repositories {|repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" {} +
           grep -rn "maven" "$FLUTTER_SDK/packages/flutter_tools/gradle/build.gradle" 2>/dev/null || true
           mkdir -p ~/.gradle
           cat > ~/.gradle/init.gradle <<'EOF'
