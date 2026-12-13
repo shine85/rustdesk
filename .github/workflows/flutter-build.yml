@@ -1680,6 +1680,38 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           components: "rustfmt"
 
+      - name: Maven mirror init
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          beforeSettings { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                gradlePluginPortal()
+                google()
+                mavenCentral()
+              }
+            }
+            settings.dependencyResolutionManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                google()
+                mavenCentral()
+              }
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+            }
+            repositories {
+              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+            }
+          }
+          EOF
       - name: Build rustdesk lib
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
@@ -1716,6 +1748,38 @@ jobs:
           name: librustdesk.so.${{ matrix.job.target }}
           path: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
 
+      - name: Maven mirror init
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          beforeSettings { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                gradlePluginPortal()
+                google()
+                mavenCentral()
+              }
+            }
+            settings.dependencyResolutionManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                google()
+                mavenCentral()
+              }
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+            }
+            repositories {
+              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+            }
+          }
+          EOF
       - name: Build rustdesk
         shell: bash
         env:
@@ -1932,6 +1996,38 @@ jobs:
           name: librustdesk.so.i686-linux-android
           path: ./flutter/android/app/src/main/jniLibs/x86
 
+      - name: Maven mirror init
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          beforeSettings { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                gradlePluginPortal()
+                google()
+                mavenCentral()
+              }
+            }
+            settings.dependencyResolutionManagement {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                google()
+                mavenCentral()
+              }
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+            }
+            repositories {
+              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+            }
+          }
+          EOF
       - name: Build rustdesk
         shell: bash
         env:
