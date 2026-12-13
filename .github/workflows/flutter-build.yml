@@ -1543,6 +1543,7 @@ jobs:
 
       - name: Install dependencies
         run: |
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d/ 2>/dev/null | sudo xargs -r rm -f || true
           sudo apt-get update
           sudo apt-get install -y \
                clang \
@@ -1892,6 +1893,7 @@ jobs:
 
       - name: Install dependencies
         run: |
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d/ 2>/dev/null | sudo xargs -r rm -f || true
           sudo apt-get update
           sudo apt-get install -y \
                clang \
