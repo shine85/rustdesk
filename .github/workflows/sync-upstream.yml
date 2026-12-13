@@ -44,4 +44,6 @@ jobs:
         if: steps.merge.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build-custom.yml --ref master -f release-tag=custom
+        run: |
+          gh workflow run build-custom.yml --ref master -f release-tag=custom-sos -f edition=sos
+          gh workflow run build-custom.yml --ref master -f release-tag=custom -f edition=standard
