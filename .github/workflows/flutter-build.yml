@@ -1693,22 +1693,12 @@ jobs:
                 mavenCentral()
               }
             }
-            settings.dependencyResolutionManagement {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-                google()
-                mavenCentral()
-              }
-            }
           }
           allprojects {
             buildscript {
               repositories {
                 maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
               }
-            }
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
             }
           }
           EOF
@@ -1761,22 +1751,12 @@ jobs:
                 mavenCentral()
               }
             }
-            settings.dependencyResolutionManagement {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-                google()
-                mavenCentral()
-              }
-            }
           }
           allprojects {
             buildscript {
               repositories {
                 maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
               }
-            }
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
             }
           }
           EOF
@@ -2009,22 +1989,12 @@ jobs:
                 mavenCentral()
               }
             }
-            settings.dependencyResolutionManagement {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-                google()
-                mavenCentral()
-              }
-            }
           }
           allprojects {
             buildscript {
               repositories {
                 maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
               }
-            }
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
             }
           }
           EOF
