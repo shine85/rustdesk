@@ -2556,7 +2556,6 @@ fn apply_custom_env() {
         if let Some(v) = option_env!("RD_PRESET_SALT").filter(|s| !s.is_empty()) {
             hard.insert("salt".to_owned(), v.to_owned());
         }
-        config::BUILTIN_SETTINGS.write().unwrap().insert("hide-server-settings".to_owned(), "Y".to_owned());
         config::BUILTIN_SETTINGS.write().unwrap().insert("enable-check-update".to_owned(), "N".to_owned());
         config::DEFAULT_SETTINGS.write().unwrap().insert("lock_after_session_end".to_owned(), "Y".to_owned());
         // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
