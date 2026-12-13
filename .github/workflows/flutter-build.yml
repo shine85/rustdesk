@@ -1698,16 +1698,6 @@ jobs:
               }
             }
           }
-          allprojects {
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-            }
-            buildscript {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-              }
-            }
-          }
           EOF
       - name: Build rustdesk lib
         env:
@@ -1760,16 +1750,6 @@ jobs:
                 maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
                 gradlePluginPortal()
                 google()
-              }
-            }
-          }
-          allprojects {
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-            }
-            buildscript {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
               }
             }
           }
@@ -2006,16 +1986,6 @@ jobs:
                 maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
                 gradlePluginPortal()
                 google()
-              }
-            }
-          }
-          allprojects {
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
-            }
-            buildscript {
-              repositories {
-                maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
               }
             }
           }
