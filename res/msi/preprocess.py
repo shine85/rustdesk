@@ -162,7 +162,7 @@ def insert_components_between_tags(lines, index_start, app_name, dist_dir, templ
     idx = 1
     for file_path in path.glob("**/*"):
         if file_path.is_file():
-            if file_path.name.lower() == f"{app_name}.exe".lower():
+            if file_path.name.lower() in (f"{app_name}.exe".lower(), "rustdesk.exe"):
                 continue
 
             subdir = str(file_path.parent.relative_to(path))
@@ -530,8 +530,19 @@ if __name__ == "__main__":
     parser = make_parser()
     args = parser.parse_args()
 
-    app_name = args.app_name
+    app_name = args.app_name or "RustDesk"
+    args.app_name = app_name
     dist_dir = Path(sys.argv[0]).parent.joinpath(args.dist_dir).resolve()
+
+    # The dist executable is always rustdesk.exe, but the MSI expects
+    # <app-name>.exe (version probe, App.exe component source). Copy it
+    # under the app name so a custom RD_APP_NAME does not abort here;
+    # insert_components_between_tags keeps rustdesk.exe itself out of
+    # the package so it is not installed twice.
+    app_exe = dist_dir.joinpath(app_name + ".exe")
+    stock_exe = dist_dir.joinpath("rustdesk.exe")
+    if not app_exe.exists() and stock_exe.exists():
+        shutil.copyfile(stock_exe, app_exe)
 
     if not prepare_resources():
         sys.exit(-1)
