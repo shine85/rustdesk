@@ -972,7 +972,7 @@ jobs:
           # for easy debugging
           flutter build ipa --release --no-codesign
 
-- name: Package unsigned ipa
+      - name: Package unsigned ipa
         shell: bash
         run: |
           set -euo pipefail
