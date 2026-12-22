@@ -2576,6 +2576,9 @@ fn apply_custom_env() {
         }
         config::BUILTIN_SETTINGS.write().unwrap().insert("enable-check-update".to_owned(), "N".to_owned());
         config::DEFAULT_SETTINGS.write().unwrap().insert("lock_after_session_end".to_owned(), "Y".to_owned());
+    config::DEFAULT_DISPLAY_SETTINGS.write().unwrap().insert("disable_audio".to_owned(), "Y".to_owned());
+    config::DEFAULT_DISPLAY_SETTINGS.write().unwrap().insert("lock_after_session_end".to_owned(), "Y".to_owned());
+    config::DEFAULT_LOCAL_SETTINGS.write().unwrap().insert("allow-terminal-clipboard-write".to_owned(), "Y".to_owned());
         // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
         // or the desktop binary is renamed to contain "sos"
         // (e.g. RustDesk-SOS.exe), so one build serves both editions.

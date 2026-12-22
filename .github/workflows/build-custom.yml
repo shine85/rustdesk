@@ -23,3 +23,33 @@ jobs:
       upload-tag: ${{ inputs.release-tag }}
       publish-update-metadata: false
       edition: ${{ inputs.edition }}
+  rename-assets:
+    name: Rename release assets to brand
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Rename rustdesk assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release-tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p renamed
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > assets.txt
+          cat assets.txt
+          while IFS= read -r name; do
+            case "$name" in
+              *rustdesk*|*RustDesk*) ;;
+              *) continue ;;
+            esac
+            new=${name//rustdesk/目目协助}
+            new=${new//RustDesk/目目协助}
+            echo "Renaming $name to $new"
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --output "renamed/$new" --clobber
+            gh release upload "$TAG" "renamed/$new" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes
+          done < assets.txt
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+
