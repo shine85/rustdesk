@@ -976,7 +976,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          app_path="flutter/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+            app_path="flutter/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
           if [ ! -d "$app_path" ]; then
             app_path="flutter/build/ios/iphoneos/Runner.app"
           fi
