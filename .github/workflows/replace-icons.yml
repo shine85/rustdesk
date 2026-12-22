@@ -1,0 +1,34 @@
+name: replace-icons-temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace all ico and icon/logo/tray png
+        run: |
+          python3 - <<'PY'
+          import subprocess, os
+          ico=open('res/icon.ico','rb').read()
+          png=open('res/icon.png','rb').read()
+          files=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          n=0
+          for f in files:
+              low=f.lower(); base=os.path.basename(low)
+              if low.endswith('.ico'):
+                  data=ico
+              elif low.endswith('.png') and (any(k in low for k in ['icon','logo','tray','favicon','launcher','appicon','mipmap']) or base in {'32x32.png','64x64.png','128x128.png','128x128@2x.png','rustdesk.png'}):
+                  data=png
+              else:
+                  continue
+              open(f,'wb').write(data); n+=1; print(f)
+          print('replaced',n)
+          PY
+          rm .github/workflows/replace-icons.yml
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m 'Replace all icons/logos/tray icons with uploaded icon'
+          git push
