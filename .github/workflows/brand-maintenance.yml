@@ -1,0 +1,163 @@
+name: Brand maintenance
+on:
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: 'Clean old artifacts/runs then rebuild standard edition'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  actions: write
+jobs:
+  brand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fix app name and icons on all platforms
+        shell: bash
+        run: |
+          python3 -m pip install -q pillow
+          cat > /tmp/brand.py <<'PY'
+          import os,re,json
+          from pathlib import Path
+          from PIL import Image
+          APP='\u76ee\u76ee\u534f\u52a9'
+          root=Path('.')
+          changed=[]
+          def patch(p,fn):
+              try: s=p.read_text(encoding='utf-8')
+              except Exception: return
+              t=fn(s)
+              if t!=s:
+                  p.write_text(t,encoding='utf-8'); changed.append(str(p))
+          for p in root.rglob('*'):
+              if not p.is_file() or '.git' in p.parts: continue
+              s=str(p)
+              if p.name=='strings.xml' and 'android' in s:
+                  patch(p,lambda x:re.sub(r'(<string name="app_name">)[^<]*(</string>)',r'\g<1>'+APP+r'\g<2>',x))
+              elif p.name=='Info.plist' and ('ios' in s or 'macos' in s):
+                  def f(x):
+                      x=re.sub(r'(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)',r'\g<1>'+APP+r'\g<2>',x)
+                      x=re.sub(r'(<key>CFBundleName</key>\s*<string>)(?:RustDesk|Runner)(</string>)',r'\g<1>'+APP+r'\g<2>',x)
+                      return x
+                  patch(p,f)
+              elif p.name=='InfoPlist.strings':
+                  patch(p,lambda x:re.sub(r'"CFBundleDisplayName"\s*=\s*"[^"]*"','"CFBundleDisplayName" = "'+APP+'"',x))
+              elif p.suffix=='.xcconfig':
+                  patch(p,lambda x:re.sub(r'(PRODUCT_NAME\s*=\s*)RustDesk',r'\g<1>'+APP,x))
+              elif p.name=='project.pbxproj' and 'macos' in s:
+                  patch(p,lambda x:x.replace('PRODUCT_NAME = RustDesk','PRODUCT_NAME = "'+APP+'"').replace('PRODUCT_NAME = "RustDesk"','PRODUCT_NAME = "'+APP+'"'))
+              elif p.suffix=='.desktop' or p.name.endswith('.desktop.in'):
+                  patch(p,lambda x:re.sub(r'(?m)^(Name(?:\[[^]]+\])?=)RustDesk$',r'\g<1>'+APP,x))
+              elif 'metainfo' in p.name:
+                  patch(p,lambda x:re.sub(r'<name>RustDesk</name>','<name>'+APP+'</name>',x))
+              elif p.name=='Runner.rc':
+                  patch(p,lambda x:re.sub(r'("(?:FileDescription|ProductName)",\s*")RustDesk(")',r'\g<1>'+APP+r'\g<2>',x))
+              elif p.name=='manifest.json' and 'web' in s:
+                  patch(p,lambda x:re.sub(r'("(?:name|short_name)"\s*:\s*")[^"]*(")',r'\g<1>'+APP+r'\g<2>',x))
+              elif p.name=='index.html' and 'web' in s:
+                  patch(p,lambda x:re.sub(r'<title>[^<]*</title>','<title>'+APP+'</title>',x))
+              elif p.name=='title.txt' and 'fastlane' in s:
+                  patch(p,lambda x:APP+'\n' if 'RustDesk' in x else x)
+              elif p.name=='snapcraft.yaml':
+                  patch(p,lambda x:re.sub(r'(?m)^(title:\s*)RustDesk$',r'\g<1>'+APP,x))
+              elif p.suffix in ('.yml','.yaml') and '.github/workflows' in s and p.name!='brand-maintenance.yml':
+                  def f2(x):
+                      x=re.sub(r'(?m)^(\s*(?:-\s*)?name:\s*[^\n]*?)RustDesk',r'\g<1>'+APP,x)
+                      x=x.replace('--volname "RustDesk"','--volname "'+APP+'"')
+                      return x
+                  patch(p,f2)
+          for p in root.rglob('*.rs'):
+              if '.git' in p.parts: continue
+              patch(p,lambda x:re.sub(r'"RustDesk"\.to_(?:owned|string)\(\)','"'+APP+'".to_owned()',x) if 'APP_NAME' in x else x)
+          for p in root.rglob('*.cc'):
+              if 'linux' in str(p): patch(p,lambda x:x.replace('"RustDesk"','"'+APP+'"'))
+          print('NAME CHANGED:',changed)
+          skip=('screenshot','featuregraphic','feature_graphic','banner','docs/','examples/','test','background')
+          keys=('icon','appicon','mipmap','favicon','fastlane','flatpak','appimage','hicolor','res/','assets/','web/icons')
+          cands=[]
+          for p in root.rglob('*.png'):
+              sl=str(p).lower()
+              if '.git' in p.parts or any(k in sl for k in skip): continue
+              if not any(k in sl for k in keys): continue
+              try: im=Image.open(p)
+              except Exception: continue
+              if im.width==im.height and im.width>=512: cands.append((im.width,p))
+          cands.sort(key=lambda x:-x[0])
+          print('ICON MASTER CANDIDATES:',[(w,str(p)) for w,p in cands[:10]])
+          master_path=cands[0][1]
+          master=Image.open(master_path).convert('RGBA')
+          if master.width<1024: master=master.resize((1024,1024),Image.LANCZOS)
+          print('MASTER:',master_path,master.size)
+          expected={}
+          for cj in root.rglob('Contents.json'):
+              try: data=json.loads(cj.read_text())
+              except Exception: continue
+              for img in data.get('images',[]):
+                  fn=img.get('filename'); sz=img.get('size'); sc=img.get('scale','1x')
+                  if fn and sz:
+                      expected[str(cj.parent/fn)]=int(round(float(sz.split('x')[0])*float(sc.rstrip('x'))))
+          dens={'mdpi':1,'hdpi':1.5,'xhdpi':2,'xxhdpi':3,'xxxhdpi':4}
+          report=[]
+          for p in sorted(root.rglob('*.png')):
+              s=str(p); sl=s.lower()
+              if '.git' in p.parts or any(k in sl for k in skip): continue
+              if not any(k in sl for k in keys): continue
+              try: im=Image.open(p)
+              except Exception: continue
+              if im.width!=im.height: continue
+              size=expected.get(s)
+              m=re.search(r'mipmap-(\w+)',sl)
+              if size is None and m and m.group(1) in dens:
+                  size=int(round((108 if 'foreground' in sl else 48)*dens[m.group(1)]))
+              if size is None:
+                  m=re.search(r'hicolor/(\d+)x\d+',sl) or re.search(r'(?:icon[-_]?|[-_])(\d{2,4})(?:x\d+)?\.png$',sl)
+                  if m: size=int(m.group(1))
+              if size is None and 'favicon' in sl: size=32
+              if size is None and 'fastlane' in sl and p.name=='icon.png': size=512
+              if size is None: size=im.width
+              out=master.resize((size,size),Image.LANCZOS)
+              if 'ios' in sl:
+                  bg=Image.new('RGB',(size,size),(255,255,255)); bg.paste(out,mask=out.split()[3]); out=bg
+              out.save(p)
+              report.append(f'{s}: {im.width}x{im.height} -> {size}x{size}')
+          for p in sorted(root.rglob('*.ico')):
+              if '.git' in p.parts: continue
+              master.save(p,sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+              report.append(f'{p}: ico 16,24,32,48,64,128,256')
+          for p in sorted(root.rglob('*.icns')):
+              if '.git' in p.parts: continue
+              try:
+                  master.save(p,sizes=[(16,16),(32,32),(64,64),(128,128),(256,256),(512,512),(1024,1024)])
+                  report.append(f'{p}: icns 16..1024')
+              except Exception as e: report.append(f'{p}: icns FAILED {e}')
+          print('ICONS:'); print('\n'.join(report))
+          PY
+          python3 /tmp/brand.py | tee /tmp/brand.log
+          echo '--- remaining RustDesk in packaging/display files ---'
+          grep -RIn --exclude-dir=.git -E 'RustDesk' flutter/android/app/src/main/res flutter/ios/Runner flutter/macos/Runner flutter/windows/runner flutter/linux res flatpak appimage fastlane .github/workflows 2>/dev/null | grep -v brand-maintenance | head -n 200 || true
+            - name: Commit fixes
+              shell: bash
+              run: |
+                git config user.name 'github-actions[bot]'
+                git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                git add -A
+                git status --short
+                if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Brand: app name and icon sizes on all platforms'; git push; fi
+            - name: Clean old artifacts and runs, rebuild standard edition
+              if: ${{ inputs.rebuild }}
+              env:
+                GH_TOKEN: ${{ github.token }}
+              shell: bash
+                  run: |
+                    set -e
+                    echo "Artifacts before: $(gh api repos/$GITHUB_REPOSITORY/actions/artifacts --jq .total_count)"
+                    gh api --paginate repos/$GITHUB_REPOSITORY/actions/artifacts --jq '.artifacts[].id' | while read id; do echo "delete artifact $id"; gh api -X DELETE repos/$GITHUB_REPOSITORY/actions/artifacts/$id || true; done
+                    echo "Runs before: $(gh api repos/$GITHUB_REPOSITORY/actions/runs --jq .total_count)"
+                    gh api --paginate repos/$GITHUB_REPOSITORY/actions/runs --jq '.workflow_runs[].id' | while read id; do if [ "$id" != "$GITHUB_RUN_ID" ]; then echo "delete run $id"; gh api -X DELETE repos/$GITHUB_REPOSITORY/actions/runs/$id || true; fi; done
+                    echo "Artifacts after: $(gh api repos/$GITHUB_REPOSITORY/actions/artifacts --jq .total_count)"
+                    gh workflow run build-custom.yml -f edition=standard
+                    echo 'Standard edition build dispatched'
