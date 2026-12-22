@@ -35,38 +35,43 @@ jobs:
               if t!=s:
                   p.write_text(t,encoding='utf-8'); changed.append(str(p))
           for p in root.rglob('*'):
-              if not p.is_file() or '.git' in p.parts: continue
+              if not p.is_file() or '.git' in p.parts or '.github' in p.parts: continue
               s=str(p)
               if p.name=='strings.xml' and 'android' in s:
-                  patch(p,lambda x:re.sub(r'(<string name="app_name">)[^<]*(</string>)',r'\g<1>'+APP+r'\g<2>',x))
+                  patch(p,lambda x:x.replace('RustDesk',APP))
               elif p.name=='Info.plist' and ('ios' in s or 'macos' in s):
                   def f(x):
-                      x=re.sub(r'(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)',r'\g<1>'+APP+r'\g<2>',x)
-                      x=re.sub(r'(<key>CFBundleName</key>\s*<string>)(?:RustDesk|Runner)(</string>)',r'\g<1>'+APP+r'\g<2>',x)
+                      if 'CFBundleDisplayName' in x:
+                          x=re.sub(r'(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)',r'\g<1>'+APP+r'\g<2>',x)
+                      else:
+                          x=x.replace('<key>CFBundleName</key>','<key>CFBundleDisplayName</key>\n\t<string>'+APP+'</string>\n\t<key>CFBundleName</key>',1)
                       return x
                   patch(p,f)
               elif p.name=='InfoPlist.strings':
                   patch(p,lambda x:re.sub(r'"CFBundleDisplayName"\s*=\s*"[^"]*"','"CFBundleDisplayName" = "'+APP+'"',x))
-              elif p.suffix=='.xcconfig':
-                  patch(p,lambda x:re.sub(r'(PRODUCT_NAME\s*=\s*)RustDesk',r'\g<1>'+APP,x))
-              elif p.name=='project.pbxproj' and 'macos' in s:
-                  patch(p,lambda x:x.replace('PRODUCT_NAME = RustDesk','PRODUCT_NAME = "'+APP+'"'))
               elif p.suffix=='.desktop' or p.name.endswith('.desktop.in'):
                   patch(p,lambda x:re.sub(r'(?m)^(Name(?:\[[^]]+\])?=)RustDesk$',r'\g<1>'+APP,x))
               elif 'metainfo' in p.name:
-                  patch(p,lambda x:re.sub(r'<name>RustDesk</name>','<name>'+APP+'</name>',x))
+                  patch(p,lambda x:x.replace('<name>RustDesk</name>','<name>'+APP+'</name>'))
               elif p.name=='Runner.rc':
-                  patch(p,lambda x:re.sub(r'("(?:FileDescription|ProductName)",\s*")RustDesk(")',r'\g<1>'+APP+r'\g<2>',x))
+                  patch(p,lambda x:re.sub(r'("(?:FileDescription|ProductName)",\s*")RustDesk[^"]*(")',r'\g<1>'+APP+r'\g<2>',x))
+              elif p.name=='main.cpp' and 'windows' in s:
+                  patch(p,lambda x:x.replace('L"RustDesk"','L"\\u76ee\\u76ee\\u534f\\u52a9"'))
+              elif p.suffix=='.service':
+                  patch(p,lambda x:re.sub(r'(?m)^(Description=)RustDesk.*$',r'\g<1>'+APP,x))
+              elif p.suffix in ('.wxs','.wxi'):
+                  patch(p,lambda x:x.replace('Name="RustDesk"','Name="'+APP+'"'))
+              elif p.name=='preprocess.py' and 'msi' in s:
+                  patch(p,lambda x:x.replace("'RustDesk'","'"+APP+"'"))
+              elif p.name in ('title.txt','short_description.txt','full_description.txt') and 'fastlane' in s:
+                  patch(p,lambda x:x.replace('RustDesk',APP))
               elif p.name=='manifest.json' and 'web' in s:
                   patch(p,lambda x:re.sub(r'("(?:name|short_name)"\s*:\s*")[^"]*(")',r'\g<1>'+APP+r'\g<2>',x))
               elif p.name=='index.html' and 'web' in s:
                   patch(p,lambda x:re.sub(r'<title>[^<]*</title>','<title>'+APP+'</title>',x))
-              elif p.name=='title.txt' and 'fastlane' in s:
-                  patch(p,lambda x:APP+'\n' if 'RustDesk' in x else x)
               elif p.name=='snapcraft.yaml':
                   patch(p,lambda x:re.sub(r'(?m)^(title:\s*)RustDesk$',r'\g<1>'+APP,x))
-              elif p.suffix in ('.yml','.yaml') and '.github/workflows' in s and p.name!='brand-maintenance.yml':
-                  patch(p,lambda x:re.sub(r'(?m)^(\s*(?:-\s*)?name:\s*[^\n]*?)RustDesk',r'\g<1>'+APP,x).replace('--volname "RustDesk"','--volname "'+APP+'"'))
+          patch(Path('build.py'),lambda x:x.replace('RustDesk Installer',APP+' Installer'))
           for p in root.rglob('*.rs'):
               if '.git' in p.parts: continue
               patch(p,lambda x:re.sub(r'"RustDesk"\.to_(?:owned|string)\(\)','"'+APP+'".to_owned()',x) if 'APP_NAME' in x else x)
@@ -79,13 +84,11 @@ jobs:
           print('MASTER res/icon.png',master.size,flush=True)
           if master.width<1024: master=master.resize((1024,1024),Image.LANCZOS)
           def silhouette(color,size):
-              im=master.resize((size,size),Image.LANCZOS)
-              px=im.load()
+              im=master.resize((size,size),Image.LANCZOS); px=im.load()
               out=Image.new('RGBA',(size,size),(0,0,0,0)); op=out.load()
               for y in range(size):
                   for x in range(size):
-                      r,g,b,a=px[x,y]
-                      d=max(0,255-min(r,g,b))
+                      r,g,b,a=px[x,y]; d=max(0,255-min(r,g,b))
                       op[x,y]=(color[0],color[1],color[2],int(a*d/255))
               return out
           expected={}
@@ -122,7 +125,7 @@ jobs:
               if 'mac-tray' in sl: out=silhouette((0,0,0),size)
               elif 'ic_stat' in sl: out=silhouette((255,255,255),size)
               else: out=master.resize((size,size),Image.LANCZOS)
-              if 'ios' in sl and 'launchimage' not in sl:
+              if 'ios' in sl:
                   bg=Image.new('RGB',(size,size),(255,255,255)); bg.paste(out,mask=out.split()[3]); out=bg
               out.save(p)
               report.append(f'{s}: {im.width}x{im.height} -> {size}x{size}')
@@ -142,27 +145,15 @@ jobs:
               if any(k in sl for k in ('icon','logo','scalable')) and not any(k in sl for k in ('docs/','examples/')):
                   p.write_text(svg); report.append(f'{p}: svg 512 (embedded png)')
           print('ICONS:'); print('\n'.join(report),flush=True)
-          print('REMAINING RustDesk (packaging/display audit):',flush=True)
-          n=0
-          for base in ('flutter/android/app/src/main/res','flutter/ios/Runner','flutter/macos/Runner','flutter/windows/runner','flutter/linux','res','flatpak','appimage','fastlane','.github/workflows','build.py'):
-              bp=Path(base)
-              files=[bp] if bp.is_file() else list(bp.rglob('*')) if bp.exists() else []
-              for p in files:
-                  if not p.is_file() or p.suffix.lower() in ('.png','.ico','.icns','.svg'): continue
-                  try: lines=p.read_text(encoding='utf-8',errors='ignore').splitlines()
-                  except Exception: continue
-                  for i,line in enumerate(lines,1):
-                      if 'RustDesk' in line and n<150:
-                          print(f'{p}:{i}:{line.strip()[:200]}'); n+=1
           def run(cmd,check=True):
               print('+',' '.join(cmd),flush=True)
               r=subprocess.run(cmd,text=True,capture_output=True)
-              print(r.stdout[-4000:]); print(r.stderr[-2000:],file=sys.stderr)
+              print(r.stdout[-6000:]); print(r.stderr[-2000:],file=sys.stderr)
               if check and r.returncode: raise SystemExit(r.returncode)
               return r
           run(['git','config','user.name','github-actions[bot]'])
           run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'])
-          run(['git','add','-A'])
+          run(['git','add','-A','--','.',':!.github/workflows'])
           run(['git','status','--short'])
           if subprocess.run(['git','diff','--cached','--quiet']).returncode:
               run(['git','commit','-m','Brand: app name and icon sizes on all platforms'])
