@@ -2579,6 +2579,11 @@ fn apply_custom_env() {
     config::DEFAULT_DISPLAY_SETTINGS.write().unwrap().insert("disable_audio".to_owned(), "Y".to_owned());
     config::DEFAULT_DISPLAY_SETTINGS.write().unwrap().insert("lock_after_session_end".to_owned(), "Y".to_owned());
     config::DEFAULT_LOCAL_SETTINGS.write().unwrap().insert("allow-terminal-clipboard-write".to_owned(), "Y".to_owned());
+    // Default-layer preferences: user-changeable, local config wins.
+    for (k, v) in [("enable-lan-discovery", "N"), ("allow-auto-disconnect", "Y"), ("auto-disconnect-timeout", "30"), ("keep-awake-during-incoming-sessions", "Y"), ("enable-abr", "Y"), ("enable-directx-capture", "Y"), ("direct-server", "N"), ("allow-only-conn-window-open", "N"), ("allow-remove-wallpaper", "N"), ("allow-auto-update", "N")] { config::DEFAULT_SETTINGS.write().unwrap().insert(k.to_owned(), v.to_owned()); }
+    for (k, v) in [("view_style", "adaptive"), ("scroll_style", "scrollauto"), ("image_quality", "balanced"), ("codec-preference", "auto"), ("collapse_toolbar", "Y"), ("enable-file-copy-paste", "Y"), ("view_only", "N"), ("show_monitors_toolbar", "N"), ("show_remote_cursor", "N"), ("follow_remote_cursor", "N"), ("follow_remote_window", "N"), ("zoom-cursor", "N"), ("show_quality_monitor", "N"), ("disable_clipboard", "N"), ("privacy_mode", "N"), ("i444", "N"), ("reverse_mouse_wheel", "N"), ("swap-left-right-mouse", "N"), ("displays_as_individual_windows", "N"), ("use_all_my_displays_for_the_remote_session", "N"), ("terminal-persistent", "N")] { config::DEFAULT_DISPLAY_SETTINGS.write().unwrap().insert(k.to_owned(), v.to_owned()); }
+    for (k, v) in [("enable-confirm-closing-tabs", "Y"), ("enable-open-new-connections-in-tabs", "Y"), ("enable-port-forward-mux", "Y"), ("use-texture-render", "Y"), ("enable-tcp-punch", "Y"), ("keep-awake-during-outgoing-sessions", "Y"), ("enable-udp-punch", "Y"), ("allow-sync-clipboard-between-sessions", "N"), ("enable-webrtc", "N"), ("allow-unicode-input", "N"), ("allow-multi-edge-toolbar-dock", "N"), ("allow-d3d-render", "N"), ("enable-ipv6-punch", "N"), ("allow-ask-for-note", "N"), ("allow-monitor-switch-main-toolbar", "N")] { config::DEFAULT_LOCAL_SETTINGS.write().unwrap().insert(k.to_owned(), v.to_owned()); }
+    
         // SOS edition: incoming-only. Either compiled with RD_EDITION=sos,
         // or the desktop binary is renamed to contain "sos"
         // (e.g. RustDesk-SOS.exe), so one build serves both editions.
@@ -2591,6 +2596,9 @@ fn apply_custom_env() {
             .unwrap_or(false);
         if option_env!("RD_EDITION") == Some("sos") || exe_is_sos {
             hard.insert("conn-type".to_owned(), "incoming".to_owned());
+        config::DEFAULT_SETTINGS.write().unwrap().insert("enable-hwcodec".to_owned(), "N".to_owned());
+    } else {
+        config::DEFAULT_SETTINGS.write().unwrap().insert("enable-hwcodec".to_owned(), "Y".to_owned());
         }
     }
     if let Some(name) = option_env!("RD_APP_NAME").filter(|s| !s.is_empty()) {

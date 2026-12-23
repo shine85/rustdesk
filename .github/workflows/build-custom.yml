@@ -39,13 +39,15 @@ jobs:
           mkdir -p renamed
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > assets.txt
           cat assets.txt
+          prefix=mumuxiezhu
+          case $TAG in *sos*) prefix=mumuxiezhu-sos ;; esac
           while IFS= read -r name; do
             case "$name" in
               *rustdesk*|*RustDesk*) ;;
               *) continue ;;
             esac
-            new=${name//rustdesk/目目协助}
-            new=${new//RustDesk/目目协助}
+            new=${name//rustdesk/$prefix}
+            new=${new//RustDesk/$prefix}
             echo "Renaming $name to $new"
             gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --output "renamed/$new" --clobber
             gh release upload "$TAG" "renamed/$new" --repo "$GITHUB_REPOSITORY" --clobber

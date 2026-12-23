@@ -3809,11 +3809,8 @@ Widget loadPowered(BuildContext context) {
     return SizedBox.shrink();
   }
   return MouseRegion(
-    cursor: SystemMouseCursors.click,
+    cursor: SystemMouseCursors.basic,
     child: GestureDetector(
-      onTap: () {
-        launchUrl(Uri.parse('https://rustdesk.com'));
-      },
       child: Opacity(
           opacity: 0.5,
           child: Text(
@@ -3822,7 +3819,7 @@ Widget loadPowered(BuildContext context) {
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
-                ?.copyWith(fontSize: 9, decoration: TextDecoration.underline),
+                ?.copyWith(fontSize: 9),
           )),
     ),
   ).marginOnly(top: 6);
