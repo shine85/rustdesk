@@ -87,7 +87,7 @@ runs:
         done <<< "$FILES_INPUT"
         [ "$count" -gt 0 ] || { echo 'No client artifact files to upload to Baota'; exit 1; }
         dest="rsync://${A}@${D}:${C}/${A}/"
-        if ! RSYNC_PASSWORD="$B" rsync -av --timeout=300 "$stage/" "$dest"; then echo 'Baota rsync upload failed'; exit 1; fi
+        if ! (cd "$stage" && RSYNC_PASSWORD="$B" rsync -av --timeout=300 ./ "$dest"); then echo 'Baota rsync upload failed'; exit 1; fi
         if ! listing=$(RSYNC_PASSWORD="$B" rsync --list-only --timeout=120 "${dest}${subdir}/" ); then echo 'Baota rsync list verification failed'; exit 1; fi
         for n in "${names[@]}"; do
           printf '%s\n' "$listing" | grep -Fq "$n" || { echo "Baota verification missing file: $n"; exit 1; }
