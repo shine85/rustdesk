@@ -93,7 +93,7 @@ runs:
         done
         echo "Uploaded and verified $count file(s) in Baota $subdir/"
     - name: Publish to Release (legacy, not used for custom builds)
-      if: steps.decide.outputs.mode != 'baota'
+      if: inputs.mode == 'publish' && steps.decide.outputs.mode != 'baota'
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ inputs.tag_name }}
