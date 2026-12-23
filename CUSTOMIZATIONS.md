@@ -86,3 +86,9 @@
 ## 9. 待实机确认
 
 - 各平台实装（品牌名、图标、页脚显示）、MSI 一次装到位、UDP 直连实际效果、API HTTPS、固定密码轮换（只换 Secrets，不写明文）。
+
+## 产物去向（宝塔直传，覆盖此前 Release 描述）
+
+- 各平台 job 编译后直接 rsync 上传宝塔服务器（standard/ 或 sos/ 子目录，文件名 mumuxiezhu-/mumuxiezhu-sos- 前缀），GitHub 不留产物：不进 GitHub Release、不留客户端 Actions artifacts。
+- 宝塔同步凭据只存 Secret `BAOTA_SYNC_TOKEN`（不写值）；日志不打印 token/密码/IP。上传或 rsync --list-only 验证失败则 job 标红。
+- 旧流程 Release 资产用手动 workflow `baota-transfer.yml`（tag=custom/custom-sos）转移到宝塔并验证后删除 GitHub 资产，tag 保留。
