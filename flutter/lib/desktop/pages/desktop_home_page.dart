@@ -447,7 +447,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {
         final Uri url = Uri.parse('https://rustdesk.com/download');
-        await launchUrl(url);
+        
       };
       if (isToUpdate) {
         onPressed = () {
@@ -684,12 +684,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                               Center(
                                   child: InkWell(
                                       onTap: () async =>
-                                          await launchUrl(Uri.parse(link!)),
+                                          null,
                                       child: Text(
                                         translate(help),
                                         style: TextStyle(
                                             decoration:
-                                                TextDecoration.underline,
+                                                TextDecoration.none,
                                             color: Colors.white,
                                             fontSize: 12),
                                       )).marginOnly(top: 6)),

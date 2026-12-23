@@ -23,10 +23,9 @@ const String kWaylandKeyboardIssueUrl =
 final Set<String> _waylandKeyboardPromptSuppressedConnectionIds = <String>{};
 
 Future<bool> openWaylandKeyboardIssueUrl() {
-  return launchUrl(
+  return Future<bool>.value(false); /*launchUrl(
     Uri.parse(kWaylandKeyboardIssueUrl),
-    mode: LaunchMode.externalApplication,
-  );
+    $& */;
 }
 
 bool isWaylandKeyboardPromptSuppressedForConnection(String connectionId) {
@@ -409,7 +408,7 @@ void showWaylandKeyboardInputWarningDialog(
             ),
             child: Text(
               translate('Why this happens'),
-              style: const TextStyle(decoration: TextDecoration.underline),
+              style: const TextStyle(decoration: TextDecoration.none),
             ),
           ).marginOnly(bottom: 6),
           CheckboxListTile(

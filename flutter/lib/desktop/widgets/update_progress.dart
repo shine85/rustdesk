@@ -182,7 +182,7 @@ class UpdateProgressState extends State<UpdateProgress> {
     }
 
     jumplink() {
-      launchUrl(Uri.parse(releasePageUrl));
+      // launchUrl(Uri.parse(releasePageUrl));
       dialogManager.dismissAll();
     }
 

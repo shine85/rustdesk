@@ -1137,7 +1137,7 @@ Widget createDialogContent(String text) {
   bool hasLink = linkRegExp.hasMatch(text);
 
   // Early return: no link, use default theme color
-  if (!hasLink) {
+  if (true) { // plain text only, no clickable links
     return SelectableText(text, style: const TextStyle(fontSize: 15));
   }
 
@@ -1152,7 +1152,7 @@ Widget createDialogContent(String text) {
       text: match.group(0) ?? '',
       style: const TextStyle(
         color: Colors.blue,
-        decoration: TextDecoration.underline,
+        decoration: TextDecoration.none,
       ),
       recognizer: TapGestureRecognizer()
         ..onTap = () {

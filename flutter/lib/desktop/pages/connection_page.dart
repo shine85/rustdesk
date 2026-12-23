@@ -44,7 +44,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
     const url = "https://rustdesk.com/pricing";
     canLaunchUrlString(url).then((can) {
       if (can) {
-        launchUrlString(url);
+        // launchUrlString(url);
       }
     });
   }
@@ -74,7 +74,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                   },
                   child: Text(translate("Start service"),
                       style: TextStyle(
-                          decoration: TextDecoration.underline, fontSize: em)))
+                          decoration: TextDecoration.none, fontSize: em)))
               .marginOnly(left: em),
         );
 
@@ -96,7 +96,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                           child: Text(
                             translate('setup_server_tip'),
                             style: TextStyle(
-                                decoration: TextDecoration.underline,
+                                decoration: TextDecoration.none,
                                 fontSize: em),
                           ),
                         ),

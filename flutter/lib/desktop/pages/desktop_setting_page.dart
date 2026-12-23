@@ -847,7 +847,7 @@ class _GeneralState extends State<_General> {
                       softWrap: true,
                       style: root_dir_exists
                           ? const TextStyle(
-                              decoration: TextDecoration.underline)
+                              decoration: TextDecoration.none)
                           : null,
                     )).marginOnly(left: 10),
               ),
@@ -868,7 +868,7 @@ class _GeneralState extends State<_General> {
                       softWrap: true,
                       style: user_dir_exists
                           ? const TextStyle(
-                              decoration: TextDecoration.underline)
+                              decoration: TextDecoration.none)
                           : null,
                     )).marginOnly(left: 10),
               ),
@@ -2637,7 +2637,7 @@ class _AboutState extends State<_About> {
       final buildDate = data['buildDate'].toString();
       final fingerprint = data['fingerprint'].toString();
       final myId = data['myId'].toString();
-      const linkStyle = TextStyle(decoration: TextDecoration.underline);
+      const linkStyle = TextStyle(decoration: TextDecoration.none);
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
