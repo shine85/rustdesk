@@ -1,0 +1,95 @@
+name: baota-or-release
+description: Upload client artifacts directly to Baota when UPLOAD_TO_BAOTA=true, otherwise publish to GitHub Release (legacy callers only).
+inputs:
+  files:
+    description: File globs, one per line (same as action-gh-release)
+    required: false
+    default: ''
+  tag_name:
+    required: false
+    default: ''
+  name:
+    required: false
+    default: ''
+  draft:
+    required: false
+    default: 'false'
+  prerelease:
+    required: false
+    default: 'false'
+  fail_on_unmatched_files:
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - id: decide
+      shell: bash
+      run: |
+        if [ "${UPLOAD_TO_BAOTA:-}" = "true" ]; then echo "mode=baota" >> "$GITHUB_OUTPUT"; else echo "mode=release" >> "$GITHUB_OUTPUT"; fi
+    - name: Upload to Baota (no GitHub Release)
+      if: steps.decide.outputs.mode == 'baota'
+      shell: bash
+      env:
+        FILES_INPUT: ${{ inputs.files }}
+        FAIL_ON_UNMATCHED: ${{ inputs.fail_on_unmatched_files }}
+      run: |
+        set -euo pipefail
+        test -n "${BAOTA_SYNC_TOKEN:-}" || { echo 'BAOTA_SYNC_TOKEN secret is missing'; exit 1; }
+        if [ "${BAOTA_EDITION:-standard}" = "sos" ]; then subdir=sos; prefix=mumuxiezhu-sos; else subdir=standard; prefix=mumuxiezhu; fi
+        if [ "${RUNNER_OS:-}" = "Windows" ]; then PY=python; else PY=python3; fi
+        get() { printf '%s' "$BAOTA_SYNC_TOKEN" | "$PY" -c "import base64,json,sys; print(json.loads(base64.b64decode(sys.stdin.read()))[sys.argv[1]])" "$1"; }
+        A=$(get A); B=$(get B); C=$(get C); D=$(get D); E=$(get E)
+        for v in "$A" "$B" "$C" "$D" "$E" "$BAOTA_SYNC_TOKEN"; do echo "::add-mask::$v"; done
+        if ! command -v rsync >/dev/null 2>&1 || rsync --version 2>/dev/null | grep -qi openrsync; then
+          case "${RUNNER_OS:-}" in
+            Linux) sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq rsync >/dev/null 2>&1 ;;
+            macOS) brew install rsync >/dev/null 2>&1 ;;
+            Windows) choco install rsync -y --no-progress >/dev/null 2>&1 ;;
+          esac
+        fi
+        command -v rsync >/dev/null 2>&1 || { echo 'rsync is unavailable on this runner'; exit 1; }
+        stage=$(mktemp -d); mkdir -p "$stage/$subdir"
+        shopt -s nullglob
+        count=0; names=()
+        while IFS= read -r pattern; do
+          pattern=$(printf '%s' "$pattern" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e "s/^'//" -e "s/'$//" -e 's/^"//' -e 's/"$//')
+          [ -z "$pattern" ] && continue
+          matches=( $pattern )
+          if [ "${#matches[@]}" -eq 0 ]; then
+            echo "No file matched pattern: $pattern"
+            if [ "${FAIL_ON_UNMATCHED:-false}" = "true" ]; then exit 1; fi
+            continue
+          fi
+          for f in "${matches[@]}"; do
+            [ -f "$f" ] || continue
+            base=$(basename "$f")
+            new=$(printf '%s' "$base" | sed -e "s/^rustdesk/${prefix}/" -e "s/^RustDesk/${prefix}/")
+            case "$new" in
+              "${prefix}"*) ;;
+              mumuxiezhu-*) new=$(printf '%s' "$new" | sed "s/^mumuxiezhu-/${prefix}-/") ;;
+              *) new="${prefix}-${new}" ;;
+            esac
+            cp "$f" "$stage/$subdir/$new"
+            names+=("$new"); count=$((count+1))
+            echo "Staged for Baota $subdir/: $new"
+          done
+        done <<< "$FILES_INPUT"
+        [ "$count" -gt 0 ] || { echo 'No client artifact files to upload to Baota'; exit 1; }
+        dest="rsync://${A}@${D}:${C}/${A}/"
+        if ! RSYNC_PASSWORD="$B" rsync -av --timeout=300 "$stage/" "$dest" >/dev/null 2>&1; then echo 'Baota rsync upload failed'; exit 1; fi
+        if ! listing=$(RSYNC_PASSWORD="$B" rsync --list-only --timeout=120 "${dest}${subdir}/" 2>/dev/null); then echo 'Baota rsync list verification failed'; exit 1; fi
+        for n in "${names[@]}"; do
+          printf '%s\n' "$listing" | grep -Fq "$n" || { echo "Baota verification missing file: $n"; exit 1; }
+        done
+        echo "Uploaded and verified $count file(s) in Baota $subdir/"
+    - name: Publish to Release (legacy, not used for custom builds)
+      if: steps.decide.outputs.mode != 'baota'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ inputs.tag_name }}
+        name: ${{ inputs.name }}
+        draft: ${{ inputs.draft }}
+        prerelease: ${{ inputs.prerelease }}
+        fail_on_unmatched_files: ${{ inputs.fail_on_unmatched_files }}
+        files: ${{ inputs.files }}
