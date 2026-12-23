@@ -654,7 +654,7 @@ class _RemotePageState extends State<RemotePage>
   Future<void> dispose() async {
     final closeSession = closeSessionOnDispose.remove(widget.id) ?? true;
 
-    // https://github.com/flutter/flutter/issues/64935
+    // 
     if (isMacOS) {
       // Tab moves release before transfer to avoid a late retained-session leave.
       if (closeSession) {

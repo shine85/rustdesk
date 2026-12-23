@@ -800,8 +800,8 @@ class _TerminalPageState extends State<TerminalPage>
     _terminalModel.sendVirtualKey(send);
   }
 
-  // https://github.com/TerminalStudio/xterm.dart/issues/42#issuecomment-877495472
-  // https://github.com/TerminalStudio/xterm.dart/issues/198#issuecomment-2526548458
+  // 
+  // 
   TerminalStyle _getTerminalStyle() {
     return isWeb
         ? TerminalStyle(

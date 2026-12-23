@@ -301,6 +301,8 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                 }
             }
         }
+        if let Ok(re) = Regex::new(r"(?i)https?://\S+|(?:[a-z0-9-]+\.)+(?:com|org|net|io)(?:/\S*)?") { s = re.replace_all(&s, "").to_string(); }
+        if let Ok(re) = Regex::new(r"(?i)rustdesk") { s = re.replace_all(&s, crate::get_app_name().as_str()).to_string(); }
         s
     };
     if let Some(v) = m.get(&name as &str) {

@@ -2100,7 +2100,7 @@ String fileExtension(String name) {
   return dot > 0 ? name.substring(dot + 1) : '';
 }
 
-// edited from [https://github.com/DevsOnFlutter/file_manager/blob/c1bf7f0225b15bcb86eba602c60acd5c4da90dd8/lib/file_manager.dart#L22]
+// edited from []
 List<Entry> _sortList(List<Entry> list, SortBy sortType, bool ascending) {
   if (sortType == SortBy.name) {
     // making list of only folders.

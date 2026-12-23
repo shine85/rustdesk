@@ -528,7 +528,7 @@ class InputModel {
     });
   }
 
-  // https://github.com/flutter/flutter/issues/157241
+  // 
   // Infer CapsLock state from the character output.
   // This is needed because Flutter's HardwareKeyboard.lockModesEnabled may report
   // incorrect CapsLock state on iOS.
@@ -918,10 +918,10 @@ class InputModel {
           //
           // The correct PhysicalKeyboardKey should be
           // PhysicalKeyboardKey#e14a9(usbHidUsage: "0x00070028", debugName: "Enter")
-          // https://github.com/flutter/flutter/issues/157771
+          // 
           // We cannot use the debugName to determine the key is correct or not, because it's null in release mode.
           // The normal `usbHidUsage` for keyboard should be between [0x00000010, 0x000c029f]
-          // https://github.com/flutter/flutter/blob/c051b69e2a2224300e20d93dbd15f4b91e8844d1/packages/flutter/lib/src/services/keyboard_key.g.dart#L5332 - 5600
+          //  - 5600
           final isNormalHsbHidUsage = (e.physicalKey.usbHidUsage >> 20) == 0;
           isMobileAndMapMode = isNormalHsbHidUsage &&
               // No need to check `!['Backspace', 'Enter'].contains(e.logicalKey.keyLabel)`
@@ -1662,7 +1662,7 @@ class InputModel {
     if (isViewOnly && !showMyCursor) return;
     if (e.kind != ui.PointerDeviceKind.mouse) return;
 
-    // May fix https://github.com/rustdesk/rustdesk/issues/13009
+    // May fix 
     if (isIOS && e.synthesized && e.position == Offset.zero && e.buttons == 0) {
       // iOS may emit a synthesized hover event at (0,0) when the mouse is disconnected.
       // Ignore this event to prevent cursor jumping.
@@ -2510,7 +2510,7 @@ class InputModel {
       Rect rect,
       {int buttons = kPrimaryMouseButton}) {
     double minX = rect.left;
-    // https://github.com/rustdesk/rustdesk/issues/6678
+    // 
     // For Windows, [0,maxX], [0,maxY] should be set to enable window snapping.
     double maxX = (rect.left + rect.width) -
         (peerPlatform == kPeerPlatformWindows ? 0 : 1);

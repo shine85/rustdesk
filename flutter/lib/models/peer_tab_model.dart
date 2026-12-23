@@ -149,7 +149,7 @@ class PeerTabModel with ChangeNotifier {
 
   select(Peer peer) {
     if (!_multiSelectionMode) {
-      // https://github.com/flutter/flutter/issues/101275#issuecomment-1604541700
+      // 
       // After onTap, the shift key should be pressed for a while when not in multiselection mode,
       // because onTap is delayed when onDoubleTap is not null
       if (isDesktop || isWebDesktop) return;

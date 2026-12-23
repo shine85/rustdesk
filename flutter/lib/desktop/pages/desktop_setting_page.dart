@@ -2661,16 +2661,6 @@ class _AboutState extends State<_About> {
               SelectionArea(
                   child: Text('${translate('ID')}: $myId')
                       .marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  child: Text(
-                    translate('Privacy Statement'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ).marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  child: Text(
-                    translate('Website'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ).marginSymmetric(vertical: 4.0)),
               Container(
                 decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
                 padding:

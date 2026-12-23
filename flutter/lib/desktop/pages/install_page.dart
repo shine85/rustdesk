@@ -233,7 +233,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                           InkWell(
                             hoverColor: Colors.transparent,
                             onTap: null, //(
-                                // 'https://rustdesk.com/privacy.html'),
+                                // ''),
                             child: Tooltip(
                               message: '',
                               child: Row(children: [

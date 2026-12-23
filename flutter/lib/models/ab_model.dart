@@ -2025,7 +2025,7 @@ String _jsonDecodeActionResp(http.Response resp) {
   return errMsg;
 }
 
-// https://github.com/seanmonstar/reqwest/issues/838
+// 
 void _setEmptyBody(Map<String, String> headers) {
   headers['Content-Length'] = '0';
 }

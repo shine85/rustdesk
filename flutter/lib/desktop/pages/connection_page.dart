@@ -41,7 +41,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   double? get height => bind.isIncomingOnly() ? null : em * 3;
 
   void onUsePublicServerGuide() {
-    const url = "https://rustdesk.com/pricing";
+    const url = "";
     canLaunchUrlString(url).then((can) {
       if (can) {
         // launchUrlString(url);
@@ -211,7 +211,7 @@ class _ConnectionPageState extends State<ConnectionPage>
 
   final AllPeersLoader _allPeersLoader = AllPeersLoader();
 
-  // https://github.com/flutter/flutter/issues/157244
+  // 
   Iterable<Peer> _autocompleteOpts = [];
 
   final _menuOpen = false.obs;
