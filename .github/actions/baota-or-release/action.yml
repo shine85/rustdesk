@@ -125,9 +125,9 @@ runs:
         for v in cfg.values():
             print('::add-mask::' + str(v))
         pw = tempfile.NamedTemporaryFile('w', delete=False)
-        pw.write(str(cfg['c'])); pw.close(); os.chmod(pw.name, 0o600)
-        os.environ['RSYNC_PASSWORD'] = str(cfg['c'])
-        base = 'rsync://' + str(cfg['d']) + '@' + str(cfg['a']) + ':' + str(cfg['b']) + '/' + str(cfg['e']) + '/'
+        pw.write(str(cfg['B'])); pw.close(); os.chmod(pw.name, 0o600)
+        os.environ['RSYNC_PASSWORD'] = str(cfg['B'])
+        base = 'rsync://' + str(cfg['A']) + '@' + str(cfg['D']) + ':' + str(cfg['C']) + '/' + str(cfg['A']) + '/'
         def rsync(args):
             cmd = ['rsync', '--no-motd', '--password-file=' + pw.name] + args
             r = subprocess.run(cmd, capture_output=True, text=True)
