@@ -20,10 +20,19 @@ inputs:
   fail_on_unmatched_files:
     required: false
     default: 'false'
+  mode:
+    description: 'publish (default), upload-so, download-so, cleanup-so or prune'
+    required: false
+    default: publish
+  arch:
+    description: Android arch for upload-so (aarch64, armv7 or x86_64)
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
     - id: decide
+      if: inputs.mode == 'publish'
       shell: bash
       run: |
         if [ "${UPLOAD_TO_BAOTA:-}" = "true" ]; then echo "mode=baota" >> "$GITHUB_OUTPUT"; else echo "mode=release" >> "$GITHUB_OUTPUT"; fi
@@ -93,3 +102,119 @@ runs:
         prerelease: ${{ inputs.prerelease }}
         fail_on_unmatched_files: ${{ inputs.fail_on_unmatched_files }}
         files: ${{ inputs.files }}
+    # Baota relay for Android universal (.so via standard/.tmp-universal/) and
+    # retention pruning. Credentials only from BAOTA_SYNC_TOKEN, never logged.
+    - name: Baota sync (${{ inputs.mode }})
+      if: inputs.mode != 'publish'
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        ARCH: ${{ inputs.arch }}
+        FILES: ${{ inputs.files }}
+      run: |
+        set -euo pipefail
+        python3 - <<'PY'
+        import base64, json, os, re, shutil, subprocess, sys, tempfile
+        from pathlib import Path
+        mode = os.environ.get('MODE', '')
+        arch = os.environ.get('ARCH', '')
+        token = os.environ.get('BAOTA_SYNC_TOKEN', '')
+        if not token:
+            sys.exit('BAOTA_SYNC_TOKEN is empty')
+        cfg = json.loads(base64.b64decode(token))
+        for v in cfg.values():
+            print('::add-mask::' + str(v))
+        pw = tempfile.NamedTemporaryFile('w', delete=False)
+        pw.write(str(cfg['c'])); pw.close(); os.chmod(pw.name, 0o600)
+        os.environ['RSYNC_PASSWORD'] = str(cfg['c'])
+        base = 'rsync://' + str(cfg['d']) + '@' + str(cfg['a']) + ':' + str(cfg['b']) + '/' + str(cfg['e']) + '/'
+        def rsync(args):
+            cmd = ['rsync', '--no-motd', '--password-file=' + pw.name] + args
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit('rsync failed in mode ' + mode)
+            return r.stdout
+        def listing(sub):
+            out = rsync(['--list-only', base + sub + '/'])
+            items = []
+            for line in out.splitlines():
+                p = line.split(None, 4)
+                if len(p) == 5:
+                    items.append((p[0], p[4]))
+            return items
+        tmp = 'standard/.tmp-universal'
+        abis = {'aarch64': 'arm64-v8a', 'armv7': 'armeabi-v7a', 'x86_64': 'x86_64'}
+        if mode == 'upload-so':
+            if arch not in abis:
+                sys.exit('unknown arch: ' + arch)
+            src = Path(os.environ.get('FILES', ''))
+            if not src.is_file() or src.stat().st_size == 0:
+                sys.exit('missing ' + str(src))
+            stage = Path(tempfile.mkdtemp())
+            dest = stage / '.tmp-universal' / arch
+            dest.mkdir(parents=True)
+            shutil.copy2(src, dest / 'liblibrustdesk.so')
+            rsync(['-a', str(stage) + '/', base + 'standard/'])
+            names = [n for _, n in listing(tmp + '/' + arch)]
+            if 'liblibrustdesk.so' not in names:
+                sys.exit('upload-so verification failed for ' + arch)
+            print('uploaded liblibrustdesk.so to ' + tmp + '/' + arch + '/')
+        elif mode == 'download-so':
+            stage = Path(tempfile.mkdtemp())
+            rsync(['-a', base + tmp + '/', str(stage) + '/'])
+            for a, abi in abis.items():
+                src = stage / a / 'liblibrustdesk.so'
+                if not src.is_file() or src.stat().st_size == 0:
+                    sys.exit('missing downloaded .so for ' + a)
+                out = Path('flutter/android/app/src/main/jniLibs') / abi
+                out.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, out / 'liblibrustdesk.so')
+                print('downloaded ' + a + ' .so -> jniLibs/' + abi + '/')
+        elif mode == 'cleanup-so':
+            empty = Path(tempfile.mkdtemp())
+            rsync(['-a', '--delete', str(empty) + '/', base + tmp + '/'])
+            left = [n for _, n in listing(tmp) if n != '.']
+            if left:
+                sys.exit('cleanup-so left: ' + ', '.join(left))
+            print('removed .so files from ' + tmp + '/ (directory kept)')
+        elif mode == 'prune':
+            # Keep newest two versions per directory; same-version files are
+            # overwritten in place by rsync, so only older versions are deleted.
+            # Directories (incl. standard/.tmp-universal) are never touched.
+            ver_re = re.compile(r'([0-9]+[.][0-9]+[.][0-9]+)')
+            for sub in ('standard', 'sos'):
+                items = [(p, n) for p, n in listing(sub) if n != '.']
+                groups = {}
+                for perm, name in items:
+                    if perm.startswith('d') or not name.startswith('mumuxiezhu-'):
+                        continue
+                    m = ver_re.search(name)
+                    if m:
+                        groups.setdefault(m.group(1), []).append(name)
+                versions = sorted(groups, key=lambda v: [int(x) for x in v.split('.')])
+                keep = versions[-2:]
+                old = [n for v in versions[:-2] for n in groups[v]]
+                print(sub + '/ versions: ' + (', '.join(versions) or 'none') + '; keep: ' + (', '.join(keep) or 'none'))
+                if old:
+                    empty = Path(tempfile.mkdtemp())
+                    args = ['-a', '--delete']
+                    for name in old:
+                        print(sub + '/ deleting old-version file: ' + name)
+                        args.append('--include=/' + name)
+                    args += ['--exclude=*', str(empty) + '/', base + sub + '/']
+                    rsync(args)
+                after = listing(sub)
+                print(sub + '/ after prune:')
+                left = set()
+                for perm, name in after:
+                    if name == '.':
+                        continue
+                    print('  ' + name + ('/' if perm.startswith('d') else ''))
+                    m = ver_re.search(name)
+                    if not perm.startswith('d') and name.startswith('mumuxiezhu-') and m:
+                        left.add(m.group(1))
+                if len(left) > 2 or any(n in [x for _, x in after] for n in old):
+                    sys.exit('prune verification failed for ' + sub + '/')
+        else:
+            sys.exit('unknown mode: ' + mode)
+        PY
