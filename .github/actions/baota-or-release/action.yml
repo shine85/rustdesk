@@ -42,6 +42,7 @@ runs:
       env:
         FILES_INPUT: ${{ inputs.files }}
         FAIL_ON_UNMATCHED: ${{ inputs.fail_on_unmatched_files }}
+        PYTHONUTF8: "1"
       run: |
         set -euo pipefail
         test -n "${BAOTA_SYNC_TOKEN:-}" || { echo 'BAOTA_SYNC_TOKEN secret is missing'; exit 1; }
