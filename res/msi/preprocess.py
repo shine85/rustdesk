@@ -25,18 +25,6 @@ g_arpsystemcomponent = {
         "t": "string",
         "v": "!(loc.AR_Comment)",
     },
-    "Contact": {
-        "msi": "ARPCONTACT",
-        "v": "",
-    },
-    "HelpLink": {
-        "msi": "ARPHELPLINK",
-        "v": "",
-    },
-    "ReadMe": {
-        "msi": "ARPREADME",
-        "v": "",
-    },
 }
 
 def default_revision_version():
@@ -346,7 +334,7 @@ def gen_native_arp_properties():
             f"{indent}<!--https://learn.microsoft.com/en-us/windows/win32/msi/property-reference-->\n"
         )
         for _, v in g_arpsystemcomponent.items():
-            if "msi" in v and "v" in v:
+            if "msi" in v and v.get("v"):
                 lines_new.append(
                     f'{indent}<Property Id={quoteattr(str(v["msi"]))} '
                     f'Value={quoteattr(str(v["v"]))} />\n'
