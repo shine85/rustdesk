@@ -1,0 +1,55 @@
+name: baota-test
+
+"on":
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+    steps:
+      - name: Test Baota rsync sync
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, subprocess, sys, datetime
+          token = os.environ.get('BAOTA_SYNC_TOKEN', '')
+          try:
+              data = json.loads(base64.b64decode(token).decode())
+              a, b, c, d = str(data['A']), str(data['B']), str(data['C']), str(data['D'])
+              _e = str(data.get('E', ''))
+          except Exception as ex:
+              print(f'FAILED: token decode error: {type(ex).__name__}')
+              sys.exit(1)
+          def mask(s):
+              for v in [token, a, b, d, _e]:
+                  if v:
+                      s = s.replace(v, '***')
+              return s
+          fname = 'mumuxiezhu-sync-test.txt'
+          ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
+          with open(fname, 'w') as f:
+              f.write(f'baota sync test {ts}\n')
+          env = dict(os.environ, RSYNC_PASSWORD=b)
+          attempts = [
+              ('rsync:// form', [f'rsync://{a}@{d}:{c}/{a}/']),
+              (':: form with --port', [f'--port={c}', f'{a}@{d}::{a}/']),
+          ]
+          for label, args in attempts:
+              print(f'Trying {label} for {fname}')
+              up = subprocess.run(['rsync', '-av', '--timeout=30', fname] + args, env=env, capture_output=True, text=True, timeout=90)
+              if up.returncode != 0:
+                  print(f'FAILED upload via {label}: {fname}')
+                  print(mask((up.stdout + up.stderr).strip()))
+                  continue
+              print(f'Upload OK via {label}: {fname}')
+              ls = subprocess.run(['rsync', '--list-only', '--timeout=30'] + args, env=env, capture_output=True, text=True, timeout=90)
+              print(mask((ls.stdout + ls.stderr).strip()))
+              if ls.returncode == 0 and fname in ls.stdout:
+                  print(f'SUCCESS via {label}: {fname} found in listing')
+                  sys.exit(0)
+              print(f'FAILED list/verify via {label}: {fname}')
+          print(f'FAILED: {fname} not confirmed')
+          sys.exit(1)
+          PY
