@@ -1,0 +1,34 @@
+name: artifact-or-skip
+description: In Baota mode skip uploading client binaries as Actions artifacts; only config-free intermediate artifacts (bridge, TempTopMostWindow) are kept. Legacy callers upload as before.
+inputs:
+  name:
+    required: false
+    default: artifact
+  path:
+    required: false
+    default: ''
+  if-no-files-found:
+    required: false
+    default: warn
+runs:
+  using: composite
+  steps:
+    - id: decide
+      shell: bash
+      env:
+        ARTIFACT_NAME: ${{ inputs.name }}
+      run: |
+        if [ "${UPLOAD_TO_BAOTA:-}" = "true" ]; then
+          case "$ARTIFACT_NAME" in
+            *bridge*|*TempTopMostWindow*) echo "upload=true" >> "$GITHUB_OUTPUT"; echo "Keeping intermediate artifact: $ARTIFACT_NAME" ;;
+            *) echo "upload=false" >> "$GITHUB_OUTPUT"; echo "Skipping Actions artifact in Baota mode: $ARTIFACT_NAME" ;;
+          esac
+        else
+          echo "upload=true" >> "$GITHUB_OUTPUT"
+        fi
+    - if: steps.decide.outputs.upload == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        if-no-files-found: ${{ inputs.if-no-files-found }}
