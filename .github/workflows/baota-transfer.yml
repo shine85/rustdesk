@@ -1,0 +1,49 @@
+name: Baota Transfer (legacy release assets)
+# Manual one-off: move assets from an old-flow Release (custom/custom-sos) to Baota,
+# verify with rsync --list-only, then delete the GitHub Release assets (tag is kept).
+# If upload or verification fails, this workflow fails and GitHub assets are NOT deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to transfer
+        required: true
+        type: choice
+        options:
+          - custom
+          - custom-sos
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    env:
+      UPLOAD_TO_BAOTA: 'true'
+      BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+      BAOTA_EDITION: ${{ inputs.tag == 'custom-sos' && 'sos' || 'standard' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all Release assets
+        run: |
+          set -euo pipefail
+          mkdir -p downloaded
+          gh release view "${{ inputs.tag }}" --json assets --jq '.assets[].name' > asset-names.txt
+          test -s asset-names.txt || { echo 'No assets on this Release'; exit 1; }
+          cat asset-names.txt
+          gh release download "${{ inputs.tag }}" --dir downloaded
+          ls -la downloaded
+      - name: Rename, upload to Baota and verify
+        uses: ./.github/actions/baota-or-release
+        with:
+          files: downloaded/*
+          fail_on_unmatched_files: 'true'
+      - name: Delete GitHub Release assets (tag kept)
+        run: |
+          set -euo pipefail
+          while IFS= read -r name; do
+            [ -n "$name" ] && gh release delete-asset "${{ inputs.tag }}" "$name" -y
+          done < asset-names.txt
+          remaining=$(gh release view "${{ inputs.tag }}" --json assets --jq '.assets | length')
+          echo "Remaining GitHub Release assets: $remaining"
+          [ "$remaining" = "0" ]
