@@ -1,0 +1,114 @@
+name: icon-regen
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate icons at exact pixel sizes
+        run: |
+          pip install -q Pillow
+          python3 - <<'PY'
+          import base64, io, os, re, shutil
+          from pathlib import Path
+          from PIL import Image
+          L=Image.LANCZOS
+          def pick(*names):
+              for n in names:
+                  if Path(n).exists(): return Path(n)
+              raise SystemExit('missing source '+str(names))
+          src=pick('res/mumu-logo-AG4-frame-points.png','res/icon.png')
+          srcf=pick('res/mumu-logo-AG4-frame-points-fullbleed.png','res/icon-fullbleed.png')
+          master=Image.open(src).convert('RGBA')
+          full=Image.open(srcf).convert('RGB')
+          print('MASTER',src,master.size,master.mode)
+          print('FULLBLEED',srcf,full.size,full.mode)
+          assert master.size[0]==master.size[1]>=512 and full.size[0]==full.size[1]>=512
+          def glyph(color,size):
+              im=master.resize((512,512),L); out=[]
+              for r,g,b,a in im.getdata():
+                  score=min(r,g,b)-(max(r,g,b)-min(r,g,b))*1.2
+                  al=max(0,min(255,int((score-40)*3)))*a//255
+                  out.append(color+(al,))
+              g=Image.new('RGBA',(512,512)); g.putdata(out)
+              return g.resize(size,L)
+          done=[]
+          def save(im,p):
+              im.save(p); done.append(str(p)); print('PNG',p,im.size,im.mode,os.path.getsize(p))
+          save(master,Path('res/icon.png'))
+          save(full,Path('res/icon-fullbleed.png'))
+          skip={'res/icon.png','res/icon-fullbleed.png',str(src),str(srcf)}
+          for p in sorted(Path('.').rglob('*.png')):
+              s=str(p); n=p.name.lower()
+              if '.git' in p.parts or s in skip: continue
+              if any(k in s.lower() for k in ('screenshot','featuregraphic','banner','social-preview')): continue
+              hit=(s.startswith('res/') or 'appiconset' in s or 'mipmap' in s or 'hicolor' in s or any(k in n for k in ('icon','logo','ic_launcher','ic_stat')))
+              if not hit: continue
+              with Image.open(p) as old: size=old.size
+              if 'appiconset' in s:
+                  im=full.resize(size,L)
+              elif 'mac-tray' in n:
+                  im=glyph((255,255,255) if 'light' in n else (0,0,0),size)
+              elif 'ic_stat' in n:
+                  im=glyph((255,255,255),size)
+              elif 'ic_launcher_foreground' in n:
+                  im=Image.new('RGBA',size,(0,0,0,0))
+                  w=round(size[0]*2/3); h=round(size[1]*2/3)
+                  small=master.resize((w,h),L)
+                  im.paste(small,((size[0]-w)//2,(size[1]-h)//2),small)
+              elif 'background' in n:
+                  im=Image.new('RGB',size,full.getpixel((full.size[0]//2,40)))
+              else:
+                  im=master.resize(size,L)
+              save(im,p)
+          for name in ('logo.png','logo_light.png','logo_dark.png'):
+              save(master.resize((512,512),L),Path('flutter/assets')/name)
+          ico_src=Path('res/mumu-logo-AG4-frame-points.ico')
+          ico_sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]
+          for p in sorted(Path('.').rglob('*.ico')):
+              n=p.name.lower()
+              if '.git' in p.parts or p==ico_src: continue
+              if not any(k in n for k in ('icon','tray','app_icon')): continue
+              if ico_src.exists(): shutil.copyfile(ico_src,p)
+              else: master.save(p,format='ICO',sizes=ico_sizes)
+              with Image.open(p) as im: print('ICO',p,sorted(im.ico.sizes()),os.path.getsize(p))
+              done.append(str(p))
+          for p in sorted(Path('.').rglob('*.icns')):
+              if '.git' in p.parts: continue
+              master.save(p,format='ICNS')
+              with Image.open(p) as im: print('ICNS',p,im.size,os.path.getsize(p))
+              done.append(str(p))
+          buf=io.BytesIO(); master.resize((512,512),L).save(buf,'PNG')
+          b64=base64.b64encode(buf.getvalue()).decode()
+          svg='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,'+b64+'"/></svg>'
+          for p in sorted(Path('.').rglob('*.svg')):
+              n=p.name.lower()
+              if '.git' in p.parts: continue
+              if any(k in n for k in ('icon','logo','scalable')):
+                  p.write_text(svg); print('SVG',p,os.path.getsize(p)); done.append(str(p))
+          c=full.getpixel((full.size[0]//2,40)); hexc='#%02x%02x%02x'%c
+          for p in Path('.').rglob('ic_launcher_background.xml'):
+              t=p.read_text(); t2=re.sub(r'#[0-9a-fA-F]{6,8}',hexc,t)
+              if t2!=t: p.write_text(t2); print('XML',p,hexc); done.append(str(p))
+          for p in (src,srcf,ico_src):
+              if p.exists() and str(p) not in ('res/icon.png','res/icon-fullbleed.png'):
+                  p.unlink(); print('REMOVED',p)
+          for s in done:
+              if s.endswith('.png'):
+                  with Image.open(s) as im:
+                      if 'appiconset' in s: assert 'A' not in im.getbands(),s
+                      print('VERIFY',s,im.size,im.mode)
+          print('TOTAL',len(done),'files regenerated')
+          PY
+      - name: Commit icons (no CI)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git diff --cached --quiet && echo 'no changes' && exit 0
+          git commit -m 'chore: regenerate all client icons from AG4 master [skip ci]'
+          git push
