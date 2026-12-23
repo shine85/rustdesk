@@ -21,7 +21,7 @@ jobs:
                   if Path(n).exists(): return Path(n)
               raise SystemExit('missing source '+str(names))
           src=pick('res/mumu-logo-AG4-frame-points.png','res/icon.png')
-          srcf=pick('res/mumu-logo-AG4-frame-points-fullbleed.png','res/icon-fullbleed.png')
+          srcf=pick('res/mumu-logo-AG4-frame-points-fullbleed.png','res/icon-fullbleed.png','flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png')
           master=Image.open(src).convert('RGBA')
           full=Image.open(srcf).convert('RGB')
           print('MASTER',src,master.size,master.mode)
@@ -67,13 +67,12 @@ jobs:
           for name in ('logo.png','logo_light.png','logo_dark.png'):
               save(master.resize((512,512),L),Path('flutter/assets')/name)
           ico_src=Path('res/mumu-logo-AG4-frame-points.ico')
-          ico_sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]
           for p in sorted(Path('.').rglob('*.ico')):
               n=p.name.lower()
               if '.git' in p.parts or p==ico_src: continue
               if not any(k in n for k in ('icon','tray','app_icon')): continue
               if ico_src.exists(): shutil.copyfile(ico_src,p)
-              else: master.save(p,format='ICO',sizes=ico_sizes)
+              else: print('ICO keep existing',p); continue
               with Image.open(p) as im: print('ICO',p,sorted(im.ico.sizes()),os.path.getsize(p))
               done.append(str(p))
           for p in sorted(Path('.').rglob('*.icns')):
@@ -94,7 +93,7 @@ jobs:
               t=p.read_text(); t2=re.sub(r'#[0-9a-fA-F]{6,8}',hexc,t)
               if t2!=t: p.write_text(t2); print('XML',p,hexc); done.append(str(p))
           for p in (src,srcf,ico_src):
-              if p.exists() and str(p) not in ('res/icon.png','res/icon-fullbleed.png'):
+              if p.exists() and str(p) not in ('res/icon.png','res/icon-fullbleed.png') and 'appiconset' not in str(p):
                   p.unlink(); print('REMOVED',p)
           for s in done:
               if s.endswith('.png'):
@@ -108,6 +107,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
+          git add -f res/icon-fullbleed.png flutter/assets/logo.png flutter/assets/logo_light.png flutter/assets/logo_dark.png
           git status --short
           git diff --cached --quiet && echo 'no changes' && exit 0
           git commit -m 'chore: regenerate all client icons from AG4 master [skip ci]'
