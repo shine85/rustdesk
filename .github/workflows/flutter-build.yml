@@ -1754,6 +1754,20 @@ jobs:
           name: librustdesk.so.${{ matrix.job.target }}
           path: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
 
+      # Baota mode: relay .so via Baota temp dir for the universal job,
+      # instead of GitHub artifacts (which artifact-or-skip suppresses).
+      - name: Upload Rustdesk library to Baota temp (universal relay)
+        if: inputs.upload-to-baota && inputs.edition != 'sos'
+        uses: ./.github/actions/baota-or-release
+        env:
+          UPLOAD_TO_BAOTA: ${{ inputs.upload-to-baota }}
+          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+          BAOTA_EDITION: ${{ inputs.edition }}
+        with:
+          mode: upload-so
+          arch: ${{ matrix.job.arch }}
+          files: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
+
       - name: Maven mirror init
         run: |
           FLUTTER_SDK="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
@@ -1856,7 +1870,7 @@ jobs:
           path: ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
 
       - name: Publish signed apk package
-        if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
+        if: env.ANDROID_SIGNING_KEY != null && (env.UPLOAD_ARTIFACT == 'true' || inputs.upload-to-baota)
         uses: ./.github/actions/baota-or-release
         with:
           prerelease: true
@@ -1865,7 +1879,7 @@ jobs:
             ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
 
       - name: Publish unsigned apk package
-        if: env.ANDROID_SIGNING_KEY == null && env.UPLOAD_ARTIFACT == 'true'
+        if: env.ANDROID_SIGNING_KEY == null && (env.UPLOAD_ARTIFACT == 'true' || inputs.upload-to-baota)
         uses: ./.github/actions/baota-or-release
         with:
           prerelease: true
@@ -1876,7 +1890,7 @@ jobs:
   build-rustdesk-android-universal:
     needs: [build-rustdesk-android]
     name: build rustdesk android universal apk
-    if: ${{ inputs.edition != 'sos' && (inputs.upload-artifact) && !inputs.upload-to-baota }}
+    if: ${{ inputs.edition != 'sos' && (inputs.upload-artifact || inputs.upload-to-baota) }}
     runs-on: ubuntu-24.04
     env:
       reltype: release
@@ -1966,26 +1980,39 @@ jobs:
           name: bridge-artifact
           path: ./
 
+      - name: Download Rustdesk libraries from Baota temp (universal relay)
+        if: inputs.upload-to-baota
+        uses: ./.github/actions/baota-or-release
+        env:
+          UPLOAD_TO_BAOTA: ${{ inputs.upload-to-baota }}
+          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+          BAOTA_EDITION: ${{ inputs.edition }}
+        with:
+          mode: download-so
+
       - name: Download Rustdesk library from Artifacts
+        if: ${{ !inputs.upload-to-baota }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: librustdesk.so.aarch64-linux-android
           path: ./flutter/android/app/src/main/jniLibs/arm64-v8a
 
       - name: Download Rustdesk library from Artifacts
+        if: ${{ !inputs.upload-to-baota }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: librustdesk.so.armv7-linux-androideabi
           path: ./flutter/android/app/src/main/jniLibs/armeabi-v7a
 
       - name: Download Rustdesk library from Artifacts
+        if: ${{ !inputs.upload-to-baota }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: librustdesk.so.x86_64-linux-android
           path: ./flutter/android/app/src/main/jniLibs/x86_64
 
       - name: Download Rustdesk library from Artifacts
-        if: ${{ env.reltype == 'debug' }}
+        if: ${{ env.reltype == 'debug' && !inputs.upload-to-baota }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: librustdesk.so.i686-linux-android
@@ -2068,7 +2095,7 @@ jobs:
           path: ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
 
       - name: Publish signed apk package
-        if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
+        if: env.ANDROID_SIGNING_KEY != null && (env.UPLOAD_ARTIFACT == 'true' || inputs.upload-to-baota)
         uses: ./.github/actions/baota-or-release
         with:
           prerelease: true
@@ -2077,13 +2104,23 @@ jobs:
             ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
 
       - name: Publish unsigned apk package
-        if: env.ANDROID_SIGNING_KEY == null && env.UPLOAD_ARTIFACT == 'true'
+        if: env.ANDROID_SIGNING_KEY == null && (env.UPLOAD_ARTIFACT == 'true' || inputs.upload-to-baota)
         uses: ./.github/actions/baota-or-release
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
             signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk
+
+      - name: Remove .so from Baota temp after universal publish
+        if: inputs.upload-to-baota
+        uses: ./.github/actions/baota-or-release
+        env:
+          UPLOAD_TO_BAOTA: ${{ inputs.upload-to-baota }}
+          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+          BAOTA_EDITION: ${{ inputs.edition }}
+        with:
+          mode: cleanup-so
 
   build-rustdesk-linux:
     if: ${{ inputs.edition != 'sos' }}

@@ -27,3 +27,20 @@ jobs:
       upload-tag: ${{ inputs.release-tag }}
       publish-update-metadata: false
       edition: ${{ inputs.edition }}
+
+  # Retention cleanup runs once, after every platform job (incl. universal)
+  # has uploaded, so parallel jobs cannot delete each other's products.
+  # Keeps the newest two versions in each of Baota standard/ and sos/.
+  prune-baota:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prune old Baota product versions (keep newest two per directory)
+        uses: ./.github/actions/baota-or-release
+        env:
+          UPLOAD_TO_BAOTA: 'true'
+          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+          BAOTA_EDITION: ${{ inputs.edition }}
+        with:
+          mode: prune
