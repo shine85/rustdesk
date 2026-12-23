@@ -94,7 +94,7 @@ class ConnectStatus: Reactor.Component {
     }
 
     event click $(#setup-server) () {
-        handler.open_url("https://rustdesk.com/blog/id-relay-set/");
+//         handler.open_url("https://rustdesk.com/blog/id-relay-set/");
     }
 }
 
@@ -610,7 +610,7 @@ class MyIdMenu: Reactor.Component {
             </div>\
         </div>", "", function(el) {
             if (el && el.attributes) {
-                handler.open_url(el.attributes['url']);
+//                 handler.open_url(el.attributes['url']);
             };
         }, 400, get_msgbox_width());
     }
@@ -717,7 +717,7 @@ class App: Reactor.Component
             <div .app>
                     <div .left-pane style={incoming_only ? "width:*" : ""}>
                     <div>
-                        {is_custom_client && handler.get_builtin_option("hide-powered-by-me") != "Y" ? <div .link #powered-by style="opacity:0.5;font-size:0.8em;text-decoration:underline">{translate('powered_by_me')}</div> : ""}
+                        {is_custom_client && handler.get_builtin_option("hide-powered-by-me") != "Y" ? <div .link #powered-by style="opacity:0.5;font-size:0.8em;text-decoration:none">{translate('powered_by_me')}</div> : ""}
                         <div .title style="flow:horizontal; position:relative; height:1.6em; line-height:1.6em">
                             <span>{translate('Your Desktop')}</span>
                             {outgoing_only ? <span .link #open-settings style="position:absolute; right:0; bottom:0; transform:scale(0.6); transform-origin:right bottom; opacity:0.85">{svg_menu}</span> : ""}
@@ -837,10 +837,10 @@ class UpdateMe: Reactor.Component {
     }
 
     event click $(#install-me) {
-        handler.open_url("https://rustdesk.com/download");
+//         handler.open_url("https://rustdesk.com/download");
         return;
         if (!is_win) {
-            handler.open_url("https://rustdesk.com");
+//             handler.open_url("https://rustdesk.com");
             return;
         }
         var url = software_update_url + '.' + handler.get_software_ext();
@@ -890,7 +890,7 @@ class TrustMe: Reactor.Component {
     }
     
     event click $(#help-me) {
-        handler.open_url(translate("doc_mac_permission"));
+//         handler.open_url(translate("doc_mac_permission"));
     }
 }
 
@@ -910,7 +910,7 @@ class CanScreenRecording: Reactor.Component {
     }
     
     event click $(#help-me) {
-        handler.open_url(translate("doc_mac_permission"));
+//         handler.open_url(translate("doc_mac_permission"));
     }
 }
 
@@ -942,7 +942,7 @@ class FixWayland: Reactor.Component {
     }
 
     event click $(#help-me) {
-        handler.open_url(translate("doc_fix_wayland"));
+//         handler.open_url(translate("doc_fix_wayland"));
     }
 }
 
@@ -956,7 +956,7 @@ class ModifyDefaultLogin: Reactor.Component {
     }
 
     event click $(#help-me) {
-        handler.open_url(translate("doc_fix_wayland"));
+//         handler.open_url(translate("doc_fix_wayland"));
     }
 }
 
@@ -1350,7 +1350,7 @@ event change $(#msgbox input[name='confirmation']) {
 $(body).content(<div style="size:*"><App /><div #msgbox /></div>);
 
 event click $(#powered-by) {
-    handler.open_url("https://rustdesk.com");
+//     handler.open_url("https://rustdesk.com");
 }
 
 event click $(#open-settings) (_, me) {

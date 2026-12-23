@@ -82,7 +82,7 @@ button.link {
   border: none;
   padding: 0 !important;
   color: color(button);
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -360,7 +360,7 @@ menu li.selected span:nth-child(1) {
 
 .link {
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .link:active {
