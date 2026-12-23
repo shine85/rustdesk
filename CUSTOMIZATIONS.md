@@ -92,3 +92,5 @@
 - 各平台 job 编译后直接 rsync 上传宝塔服务器（standard/ 或 sos/ 子目录，文件名 mumuxiezhu-/mumuxiezhu-sos- 前缀），GitHub 不留产物：不进 GitHub Release、不留客户端 Actions artifacts。
 - 宝塔同步凭据只存 Secret `BAOTA_SYNC_TOKEN`（不写值）；日志不打印 token/密码/IP。上传或 rsync --list-only 验证失败则 job 标红。
 - 旧流程 Release 资产用手动 workflow `baota-transfer.yml`（tag=custom/custom-sos）转移到宝塔并验证后删除 GitHub 资产，tag 保留。
+- Android universal（standard 版）：三架构 job 除各自 apk 直传 `standard/` 外，把 `liblibrustdesk.so` 传宝塔临时目录 `standard/.tmp-universal/<arch>/`（arch=aarch64/armv7/x86_64）；universal job 从宝塔临时目录 rsync 拉回三架构 .so 打包合一包，改名 `mumuxiezhu-` 前缀直传 `standard/`，验证后删除临时目录的 .so（目录保留）。GitHub Release/artifacts 不留客户端产物和 .so；凭据只用 Secret `BAOTA_SYNC_TOKEN` 解码，日志不打印 token/密码/IP。
+- 产物保留：同版本只保留最新（同名覆盖）；版本升级后保留最后一份旧版 + 最新版，即宝塔 `standard/` 和 `sos/` 各自最多留两个版本。`build-custom.yml` 收尾 job `prune-baota`（needs build，全部平台含 universal 上传完才跑，避免并行 job 互删）列对应目录文件，按文件名版本号分组保留最新两个版本、删除更旧版本文件，删完 list 验证；不删目录（含 `standard/.tmp-universal/` 临时目录处理逻辑）。
