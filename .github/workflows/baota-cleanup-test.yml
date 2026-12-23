@@ -1,0 +1,25 @@
+name: baota-cleanup-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete only sync test file on Baota
+        env:
+          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${BAOTA_SYNC_TOKEN:-}"
+          json=$(printf '%s' "$BAOTA_SYNC_TOKEN" | base64 -d)
+          get() { printf '%s' "$json" | python3 -c "import json,sys; print(json.load(sys.stdin)[sys.argv[1]])" "$1"; }
+          A=$(get A); B=$(get B); C=$(get C); D=$(get D); E=$(get E)
+          for v in "$A" "$B" "$C" "$D" "$E" "$BAOTA_SYNC_TOKEN"; do echo "::add-mask::$v"; done
+          dest="rsync://${A}@${D}:${C}/${A}/"
+          mkdir -p empty
+          RSYNC_PASSWORD="$B" rsync -av --timeout=60 --delete --include='mumuxiezhu-sync-test.txt' --exclude='*' empty/ "$dest" >/dev/null
+          listing=$(RSYNC_PASSWORD="$B" rsync --list-only --timeout=60 "$dest")
+          if printf '%s\n' "$listing" | grep -q 'mumuxiezhu-sync-test\.txt'; then echo 'test file still present'; exit 1; fi
+          echo 'mumuxiezhu-sync-test.txt absent from Baota listing'
