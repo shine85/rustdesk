@@ -78,7 +78,8 @@
 
 ## 7. 上游同步
 
-- `.github/workflows/sync-upstream.yml` 定时/手动同步；合并时保留本地 `.github/workflows`。
+- `.github/workflows/sync-upstream.yml` 定时/手动同步；合并时保留本地 `.github/workflows`，且强制删除上游带回的 `flutter-nightly.yml`/`flutter-tag.yml`。同步只合并，不自动触发编译。
+- 自动公开发布已关闭：`flutter-nightly.yml`（定时）与 `flutter-tag.yml`（tag push）已删除；`fdroid.yml` 已去掉 tag push、只留手动。产物只走手动 `build-custom.yml`（宝塔直传），仓库保持 Public。
 - 同步后复查：`src/common.rs`（注入/默认）、`src/lang.rs`（翻译层/页脚）、图标、各平台显示名、默认设置、去链接清理、MSI codepage、workflow 矩阵门控。
 
 ## 8. 编译规矩

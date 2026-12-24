@@ -1,4 +1,4 @@
-name: Sync Upstream and Build
+name: Sync Upstream
 
 on:
   schedule:
@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   sync:
@@ -35,18 +34,10 @@ jobs:
             exit 1
           fi
           git checkout HEAD^1 -- .github/workflows/
+          git rm -f --ignore-unmatch .github/workflows/flutter-nightly.yml .github/workflows/flutter-tag.yml
           git commit --amend --no-edit || true
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Push merged master
         if: steps.merge.outputs.changed == 'true'
         run: git push origin master
-
-      - name: Trigger custom build
-        if: steps.merge.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh workflow run build-custom.yml --ref master -f release-tag=custom-sos -f edition=sos
-          gh workflow run build-custom.yml --ref master -f release-tag=custom -f edition=standard
