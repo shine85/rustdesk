@@ -3064,7 +3064,14 @@ impl LoginConfigHandler {
     /// Load [`PeerConfig`].
     pub fn load_config(&self) -> PeerConfig {
         debug_assert!(self.id.len() > 0);
-        PeerConfig::load(&self.id)
+        let mut config = PeerConfig::load(&self.id);
+        // Migration: DEFAULT_DISPLAY seeds swap-left-right-mouse="N", and a
+        // persisted "N" means off. Drop it so it is never read as enabled;
+        // the next save persists the cleanup.
+        if config.options.get("swap-left-right-mouse").map(|v| v == "N").unwrap_or(false) {
+            config.options.remove("swap-left-right-mouse");
+        }
+        config
     }
 
     /// Save a [`PeerConfig`] into the handler.
@@ -3325,6 +3332,15 @@ impl LoginConfigHandler {
                     option.show_my_cursor = BoolOption::No.into();
                 }
             }
+        } else if name == "swap-left-right-mouse" {
+            // Only "Y" is enabled (see get_toggle_option); a seeded or
+            // persisted "N" is off, so toggling from "N" turns it on.
+            // Turning off removes the key instead of writing "N".
+            if config.options.get(&name).map(|o| o == "Y").unwrap_or(false) {
+                config.options.remove(&name);
+            } else {
+                config.options.insert(name.clone(), "Y".to_owned());
+            }
         } else if name == "show-my-cursor" {
             config.show_my_cursor.v = !config.show_my_cursor.v;
             option.show_my_cursor = if config.show_my_cursor.v {
@@ -3514,6 +3530,9 @@ impl LoginConfigHandler {
             self.config.view_only.v
         } else if name == "show-my-cursor" {
             self.config.show_my_cursor.v
+        } else if name == "swap-left-right-mouse" {
+            // DEFAULT_DISPLAY seeds this as "N"; only "Y" means enabled.
+            self.get_option(name) == "Y"
         } else if name == "follow-remote-cursor" {
             self.config.follow_remote_cursor.v
         } else if name == "follow-remote-window" {
