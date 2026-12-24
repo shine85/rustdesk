@@ -186,10 +186,10 @@ runs:
             for sub in ('standard', 'sos'):
                 try:
                 items = [(p, n) for p, n in listing(sub) if n != '.']
-              except SystemExit:
-                # Directory may not exist yet (e.g. sos/ before first SOS build).
-                print(sub + '/ listing failed; skipping')
-                continue
+                except SystemExit:
+                    # Directory may not exist yet (e.g. sos/ before first SOS build).
+                    print(sub + '/ listing failed; skipping')
+                        continue
                 groups = {}
                 for perm, name in items:
                     if perm.startswith('d') or not name.startswith('mumuxiezhu-'):
