@@ -130,7 +130,7 @@ pub const SCRAP_OTHER_VERSION_OR_X11_REQUIRED: &str =
 pub const SCRAP_XDP_PORTAL_UNAVAILABLE: &str =
     "xdp-portal-unavailable";
 pub const SCRAP_X11_REQUIRED: &str = "x11 expected";
-pub const SCRAP_X11_REF_URL: &str = "https://rustdesk.com/docs/en/manual/linux/#x11-required";
+pub const SCRAP_X11_REF_URL: &str = "";
 
 #[cfg(not(target_os = "linux"))]
 pub const AUDIO_BUFFER_MS: usize = 3000;
@@ -3353,7 +3353,7 @@ impl LoginConfigHandler {
             let is_set = self
                 .options
                 .get(&name)
-                .map(|o| !o.is_empty())
+                .map(|o| !matches!(o.as_str(), "" | "N"))
                 .unwrap_or(false);
             if is_set {
                 self.config.options.remove(&name);
@@ -3538,7 +3538,7 @@ impl LoginConfigHandler {
         } else if name == "follow-remote-window" {
             self.config.follow_remote_window.v
         } else {
-            !self.get_option(name).is_empty()
+            !matches!(self.get_option(name).as_str(), "" | "N")
         }
     }
 
@@ -4554,7 +4554,7 @@ lazy_static::lazy_static! {
             msgtype: "error",
             title: "Login Error",
             text: "Login screen using Wayland is not supported",
-            link: "https://rustdesk.com/docs/en/manual/linux/#login-screen",
+            link: "",
             try_again: true,
         }), (LOGIN_MSG_NO_PASSWORD_ACCESS, LoginErrorMsgBox{
             msgtype: "wait-remote-accept-nook",
