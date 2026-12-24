@@ -67,7 +67,7 @@
 - Android 产出 universal APK（`apk-universal`，另有 arm64-v8a/armeabi-v7a/x86_64，已确认产出）。
 - Linux 产出 deb 与 rpm（`--package deb,rpm,suse,archlinux`，rpm 已确认产出）。
 - 禁用（`if: false`，已核对）：AppImage、Sciter（Windows/Linux）、Web（`if: False`）、flatpak、riscv64。
-- 编译中仓库保持 Public。
+- 仓库保持 Public，不转 Private（见第 8 节）。
 
 ## 6. 构建修复
 
@@ -86,7 +86,7 @@
 
 - 两版不并行；非代码失败只 Re-run failed jobs；代码问题清旧产物记录后重建。
 - 改代码前先清旧产物：旧 release 资产删除（tag 保留）、旧 Actions 记录删除。
-- 全绿后转 Private 并清 Actions 记录（需账号持有人二次验证）。
+- 仓库保持 Public，不转 Private（fei 拍板）：源码不含真实服务器/密码/密钥，产物只走宝塔，GitHub 不留客户端产物；源码无敏感信息。Actions 记录按需清理。
 
 ## 9. 待实机确认
 
