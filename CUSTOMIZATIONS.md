@@ -54,6 +54,10 @@
 
 例外不变：RDP 共享无配置键，不写；白名单不写默认。
 
+**Y/N 语义（2026-12-24 全面审计）**：DISPLAY 层 `N` 会被播种进 `PeerConfig.options`。结构体 Bool 字段（show_remote_cursor、disable_clipboard、privacy_mode、terminal-persistent 等）与 `option2bool`（`enable-`/`allow-` 前缀 `!= "N"`，其余 `== "Y"`）判读正确；但会话内 toolbar 的通用分支原先以「非空即勾选」判读，会把 `N` 当真（swap-left-right-mouse 即此 bug，同类含 reverse_mouse_wheel、zoom-cursor、i444、displays-as-individual-windows、use-all-my-displays 等通用键）。已修：`src/client.rs` 的 `get_toggle_option`/`toggle_option` 通用分支将 `""` 与 `"N"` 均视为关；swap 另有特判（仅 `Y` 为开、关闭删键、`load_config` 清理已落盘 `N`）。默认设置页与会话 toolbar 两条路径现一致。
+
+**品牌残留（同日审计）**：Flutter 界面无 `rustdesk.com`/`github.com/rustdesk` 链接；`powered_by_me` 经 `src/lang.rs` 翻译层替换为应用名。已去掉 `src/client.rs` 两处用户可见上游文档链接（X11 required、Wayland 登录屏）与 `res/rpm-flutter.spec` 的上游 URL/Vendor/描述。内部标识（包名、路径、服务名 `rustdesk`）保留，避免破坏升级与脚本。
+
 ## 5. 编译矩阵
 
 - 入口：`.github/workflows/build-custom.yml`（Build Custom），`workflow_dispatch` 输入 `edition`（standard/sos）与 `release-tag`。
