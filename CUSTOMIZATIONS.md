@@ -52,7 +52,7 @@
 
 此前已批准并保留的其余默认（照单全收）：`allow-auto-disconnect=Y` + `auto-disconnect-timeout=30`、`keep-awake-during-incoming-sessions=Y`、`keep-awake-during-outgoing-sessions=Y`、`enable-abr=Y`、`enable-directx-capture=Y`、`enable-tcp-punch=Y`、`direct-server=N`、`allow-auto-update=N`、`allow-remove-wallpaper=N` 等，以 L2583-L2585 代码为准。
 
-例外不变：RDP 共享无配置键，不写；白名单不写默认。
+例外不变：RDP 共享无配置键，不写；白名单不写默认。 **强制中继默认勾选（方案A，2026-12-26）**：`force-always-relay=Y` 写入 DISPLAY 默认层（common.rs，SOS 分支前，标准版与 SOS 均覆盖）；因 PeerConfig 播种清单不含该键，主仓库三处读取点做归一化回退——`ui_interface::get_peer_option`（Flutter/Sciter 菜单勾选）、`client::LoginConfigHandler::load_config`（会话连接与 Flutter session 选项）。新 peer 缺键、存量 peer 残留 `N` 均翻为 `Y`；用户手动取消时 `set_peer_option`/`set_option` 同时写入标记键 `force-always-relay-user-set=Y`，此后归一化不再翻回，取消可保持。不动 hbb_common 子模块。SOS 为被控端时该 outgoing 选项不影响入站。
 
 **Y/N 语义（2026-12-24 全面审计）**：DISPLAY 层 `N` 会被播种进 `PeerConfig.options`。结构体 Bool 字段（show_remote_cursor、disable_clipboard、privacy_mode、terminal-persistent 等）与 `option2bool`（`enable-`/`allow-` 前缀 `!= "N"`，其余 `== "Y"`）判读正确；但会话内 toolbar 的通用分支原先以「非空即勾选」判读，会把 `N` 当真（swap-left-right-mouse 即此 bug，同类含 reverse_mouse_wheel、zoom-cursor、i444、displays-as-individual-windows、use-all-my-displays 等通用键）。已修：`src/client.rs` 的 `get_toggle_option`/`toggle_option` 通用分支将 `""` 与 `"N"` 均视为关；swap 另有特判（仅 `Y` 为开、关闭删键、`load_config` 清理已落盘 `N`）。默认设置页与会话 toolbar 两条路径现一致。
 
