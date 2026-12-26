@@ -3064,7 +3064,7 @@ impl LoginConfigHandler {
     /// Load [`PeerConfig`].
     pub fn load_config(&self) -> PeerConfig {
         debug_assert!(self.id.len() > 0);
-        let mut config = PeerConfig::load(&self.id);
+        let mut config = PeerConfig::load(&self.id); crate::common::normalize_force_always_relay(&mut config.options);
         // Migration: DEFAULT_DISPLAY seeds swap-left-right-mouse="N", and a
         // persisted "N" means off. Drop it so it is never read as enabled;
         // the next save persists the cleanup.
@@ -3095,7 +3095,7 @@ impl LoginConfigHandler {
         if v == self.get_option(&k) {
             return;
         }
-        config.options.insert(k, v);
+        let is_force_relay = k == crate::common::OPTION_FORCE_ALWAYS_RELAY; config.options.insert(k, v); if is_force_relay { crate::common::mark_force_always_relay_user_set(&mut config.options); }
         self.save_config(config);
     }
 
