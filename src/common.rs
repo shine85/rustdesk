@@ -51,7 +51,7 @@ pub enum GrabState {
 pub type NotifyMessageBox = fn(String, String, String, String) -> dyn Future<Output = ()>;
 
 // the executable name of the portable version
-pub const PORTABLE_APPNAME_RUNTIME_ENV_KEY: &str = "RUSTDESK_APPNAME";
+pub const PORTABLE_APPNAME_RUNTIME_ENV_KEY: &str = "RUSTDESK_APPNAME"; /* Scheme A: force-always-relay defaults on for every peer (new and legacy); a legacy/missing value flips to Y on read, only an explicit user toggle (which writes the marker) may keep it off. */ pub const OPTION_FORCE_ALWAYS_RELAY: &str = "force-always-relay"; pub const OPTION_FORCE_ALWAYS_RELAY_USER_SET: &str = "force-always-relay-user-set"; pub fn normalize_force_always_relay(options: &mut HashMap<String, String>) { if options.get(OPTION_FORCE_ALWAYS_RELAY_USER_SET).map(|v| v.as_str()) != Some("Y") { options.insert(OPTION_FORCE_ALWAYS_RELAY.to_owned(), "Y".to_owned()); } } pub fn mark_force_always_relay_user_set(options: &mut HashMap<String, String>) { options.insert(OPTION_FORCE_ALWAYS_RELAY_USER_SET.to_owned(), "Y".to_owned()); }
 
 pub const PLATFORM_WINDOWS: &str = "Windows";
 pub const PLATFORM_LINUX: &str = "Linux";
