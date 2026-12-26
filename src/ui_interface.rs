@@ -318,7 +318,7 @@ pub fn forget_password(id: String) {
 #[inline]
 pub fn get_peer_option(id: String, name: String) -> String {
     let c = PeerConfig::load(&id);
-    c.options.get(&name).unwrap_or(&"".to_owned()).to_owned()
+    { let mut options = c.options.clone(); crate::common::normalize_force_always_relay(&mut options); options.get(&name).unwrap_or(&"".to_owned()).to_owned() }
 }
 
 #[inline]
@@ -346,7 +346,7 @@ pub fn set_peer_option(id: String, name: String, value: String) {
     if value.is_empty() {
         c.options.remove(&name);
     } else {
-        c.options.insert(name, value);
+        let is_force_relay = name == crate::common::OPTION_FORCE_ALWAYS_RELAY; c.options.insert(name, value); if is_force_relay { crate::common::mark_force_always_relay_user_set(&mut c.options); }
     }
     c.store(&id);
 }
