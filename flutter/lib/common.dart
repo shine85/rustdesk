@@ -4072,9 +4072,8 @@ get defaultOptionWhitelist => isCustomClient ? ',' : '';
 get defaultOptionAccessMode => isCustomClient ? 'custom' : '';
 get defaultOptionApproveMode => isCustomClient ? 'password-click' : '';
 
-bool whitelistNotEmpty() {
-  // 
-  final v = bind.mainGetOptionSync(key: kOptionWhitelist);
+bool ipListNotEmpty(String option) {
+  final v = bind.mainGetOptionSync(key: option);
   return v != '' && v != ',';
 }
 

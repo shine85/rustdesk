@@ -26,31 +26,31 @@
 
 ## 4. 默认设置（fei 批准规格，已逐项核对）
 
-机制：`src/common.rs` `apply_custom_env`（约 L2578-2601）写入默认层——`DEFAULT_SETTINGS`（SETTINGS）、`DEFAULT_LOCAL_SETTINGS`（LOCAL）、`DEFAULT_DISPLAY_SETTINGS`（DISPLAY）。默认层优先级低于本地配置，装后可在 UI 开关。键名以 `libs/base/src/config/keys.rs` 与 UI 实际读取为准（下划线/连字符不可混）。
+机制：`src/common.rs` `apply_custom_env`（约 L2579-2602）写入默认层——`DEFAULT_SETTINGS`（SETTINGS）、`DEFAULT_LOCAL_SETTINGS`（LOCAL）、`DEFAULT_DISPLAY_SETTINGS`（DISPLAY）。默认层优先级低于本地配置，装后可在 UI 开关。键名以 `libs/base/src/config/keys.rs` 与 UI 实际读取为准（下划线/连字符不可混）。
 
 | 键 | 值 | 层 | 位置 |
 |---|---|---|---|
-| `disable_audio` | `Y` | DISPLAY | common.rs L2579 |
-| `lock_after_session_end` | `Y` | SETTINGS + DISPLAY | L2578 / L2580 |
-| `allow-terminal-clipboard-write` | `Y` | LOCAL | L2581 |
-| `disable_clipboard` | `N` | DISPLAY | L2584 |
-| `privacy_mode` | `N` | DISPLAY | L2584 |
-| `i444` | `N` | DISPLAY | L2584 |
-| `reverse_mouse_wheel` | `N` | DISPLAY | L2584 |
-| `swap-left-right-mouse` | `N` | DISPLAY | L2584 |
-| `terminal-persistent` | `N` | DISPLAY | L2584 |
-| `enable-hwcodec` | 标准版 `Y` / SOS `N` | SETTINGS | L2597-2601，按 `RD_EDITION`/`edition` 分支（非 macOS 条件） |
-| `enable-udp-punch` | `Y` | LOCAL | L2585 |
-| `enable-webrtc` | `N` | LOCAL | L2585 |
-| `allow-sync-clipboard-between-sessions` | `N` | LOCAL | L2585 |
-| `view_style` | `adaptive` | DISPLAY | L2584 |
-| `image_quality` | `balanced` | DISPLAY | L2584 |
-| `codec-preference` | `auto` | DISPLAY | L2584 |
-| `show_remote_cursor` | `N` | DISPLAY | L2584 |
-| `enable-lan-discovery` | `N` | SETTINGS | L2583 |
-| `enable-ipv6-punch` | `N` | LOCAL | L2585 |
+| `disable_audio` | `Y` | DISPLAY | common.rs L2580 |
+| `lock_after_session_end` | `Y` | SETTINGS + DISPLAY | L2579 / L2581 |
+| `allow-terminal-clipboard-write` | `Y` | LOCAL | L2582 |
+| `disable_clipboard` | `N` | DISPLAY | L2585 |
+| `privacy_mode` | `N` | DISPLAY | L2585 |
+| `i444` | `N` | DISPLAY | L2585 |
+| `reverse_mouse_wheel` | `N` | DISPLAY | L2585 |
+| `swap-left-right-mouse` | `N` | DISPLAY | L2585 |
+| `terminal-persistent` | `N` | DISPLAY | L2585 |
+| `enable-hwcodec` | 标准版 `Y` / SOS `N` | SETTINGS | L2598-2602，按 `RD_EDITION`/`edition` 分支（非 macOS 条件） |
+| `enable-udp-punch` | `Y` | LOCAL | L2586 |
+| `enable-webrtc` | `N` | LOCAL | L2586 |
+| `allow-sync-clipboard-between-sessions` | `N` | LOCAL | L2586 |
+| `view_style` | `adaptive` | DISPLAY | L2585 |
+| `image_quality` | `balanced` | DISPLAY | L2585 |
+| `codec-preference` | `auto` | DISPLAY | L2585 |
+| `show_remote_cursor` | `N` | DISPLAY | L2585 |
+| `enable-lan-discovery` | `N` | SETTINGS | L2584 |
+| `enable-ipv6-punch` | `N` | LOCAL | L2586 |
 
-此前已批准并保留的其余默认（照单全收）：`allow-auto-disconnect=Y` + `auto-disconnect-timeout=30`、`keep-awake-during-incoming-sessions=Y`、`keep-awake-during-outgoing-sessions=Y`、`enable-abr=Y`、`enable-directx-capture=Y`、`enable-tcp-punch=Y`、`direct-server=N`、`allow-auto-update=N`、`allow-remove-wallpaper=N` 等，以 L2583-L2585 代码为准。
+此前已批准并保留的其余默认（照单全收）：`allow-auto-disconnect=Y` + `auto-disconnect-timeout=30`、`keep-awake-during-incoming-sessions=Y`、`keep-awake-during-outgoing-sessions=Y`、`enable-abr=Y`、`enable-directx-capture=Y`、`enable-tcp-punch=Y`、`direct-server=N`、`allow-auto-update=N`、`allow-remove-wallpaper=N` 等，以 L2584-L2586 代码为准。
 
 例外不变：RDP 共享无配置键，不写；白名单不写默认。 **强制中继默认勾选（方案A，2026-12-26）**：`force-always-relay=Y` 写入 DISPLAY 默认层（common.rs，SOS 分支前，标准版与 SOS 均覆盖）；因 PeerConfig 播种清单不含该键，主仓库三处读取点做归一化回退——`ui_interface::get_peer_option`（Flutter/Sciter 菜单勾选）、`client::LoginConfigHandler::load_config`（会话连接与 Flutter session 选项）。新 peer 缺键、存量 peer 残留 `N` 均翻为 `Y`；用户手动取消时 `set_peer_option`/`set_option` 同时写入标记键 `force-always-relay-user-set=Y`，此后归一化不再翻回，取消可保持。不动 hbb_common 子模块。SOS 为被控端时该 outgoing 选项不影响入站。
 
@@ -81,6 +81,8 @@
 - `.github/workflows/sync-upstream.yml` 定时/手动同步；合并时保留本地 `.github/workflows`，且强制删除上游带回的 `flutter-nightly.yml`/`flutter-tag.yml`。同步只合并，不自动触发编译。
 - 自动公开发布已关闭：`flutter-nightly.yml`（定时）与 `flutter-tag.yml`（tag push）已删除；`fdroid.yml` 已去掉 tag push、只留手动。产物只走手动 `build-custom.yml`（宝塔直传），仓库保持 Public。
 - 同步后复查：`src/common.rs`（注入/默认）、`src/lang.rs`（翻译层/页脚）、图标、各平台显示名、默认设置、去链接清理、MSI codepage、workflow 矩阵门控。
+
+- 2026-12-28 已合并上游 8cf22665d（24 个提交）：工作流整目录保留本地版，flutter/lib/common.dart 冲突块取上游白名单通用化、定制默认设置保留，提交带 [skip ci] 未编译。
 
 ## 8. 编译规矩
 
