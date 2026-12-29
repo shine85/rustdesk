@@ -6,6 +6,12 @@ name: AList Test (small file round-trip)
 # Credentials come from repository Secrets and are never printed.
 on:
   workflow_dispatch:
+    inputs:
+      method:
+        description: Upload method to test
+        type: choice
+        options: [put, form]
+        default: put
 
 permissions:
   contents: read
@@ -22,6 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax-check AList helper
-        run: python3 -m py_compile .github/scripts/alist.py
-      - name: AList API round-trip (small file)
+        run: python3 -m py_compile .github/scripts/alist.py .github/scripts/alist_form_test.py
+      - name: AList API round-trip via /api/fs/put (small file)
+        if: inputs.method == 'put'
         run: python3 .github/scripts/alist.py test
+      - name: AList API round-trip via /api/fs/form (small file)
+        if: inputs.method == 'form'
+        run: python3 .github/scripts/alist_form_test.py
