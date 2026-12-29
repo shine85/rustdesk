@@ -1,5 +1,5 @@
-name: Baota Transfer (legacy release assets)
-# Manual one-off: move assets from an old-flow Release (custom/custom-sos) to Baota,
+name: AList Transfer (legacy release assets)
+# Manual one-off: move assets from an old-flow Release (custom/custom-sos) to AList,
 # verify with rsync --list-only, then delete the GitHub Release assets (tag is kept).
 # If upload or verification fails, this workflow fails and GitHub assets are NOT deleted.
 on:
@@ -18,9 +18,12 @@ jobs:
   transfer:
     runs-on: ubuntu-latest
     env:
-      UPLOAD_TO_BAOTA: 'true'
-      BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
-      BAOTA_EDITION: ${{ inputs.tag == 'custom-sos' && 'sos' || 'standard' }}
+      UPLOAD_TO_ALIST: 'true'
+      ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
+      ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
+      ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+      ALIST_EDITION: ${{ inputs.tag == 'custom-sos' && 'sos' || 'standard' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -33,8 +36,8 @@ jobs:
           cat asset-names.txt
           gh release download "${{ inputs.tag }}" --dir downloaded
           ls -la downloaded
-      - name: Rename, upload to Baota and verify
-        uses: ./.github/actions/baota-or-release
+      - name: Rename, upload to AList and verify
+        uses: ./.github/actions/alist-or-release
         with:
           files: downloaded/*
           fail_on_unmatched_files: 'true'

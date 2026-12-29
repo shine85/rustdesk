@@ -20,27 +20,30 @@ jobs:
     secrets: inherit
     with:
       # upload-artifact=true only enables the platform build/packaging jobs;
-      # with upload-to-baota=true every Publish step rsyncs directly to Baota
+      # with upload-to-alist=true every Publish step rsyncs directly to AList
       # (standard/ or sos/) and client Actions artifacts are skipped.
       upload-artifact: true
-      upload-to-baota: true
+      upload-to-alist: true
       upload-tag: ${{ inputs.release-tag }}
       publish-update-metadata: false
       edition: ${{ inputs.edition }}
 
   # Retention cleanup runs once, after every platform job (incl. universal)
   # has uploaded, so parallel jobs cannot delete each other's products.
-  # Keeps the newest two versions in each of Baota standard/ and sos/.
-  prune-baota:
+  # Keeps the newest two versions in each of AList standard/ and sos/.
+  prune-alist:
     needs: build
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Prune old Baota product versions (keep newest two per directory)
-        uses: ./.github/actions/baota-or-release
+      - name: Prune old AList product versions (keep newest two per directory)
+        uses: ./.github/actions/alist-or-release
         env:
-          UPLOAD_TO_BAOTA: 'true'
-          BAOTA_SYNC_TOKEN: ${{ secrets.BAOTA_SYNC_TOKEN }}
-          BAOTA_EDITION: ${{ inputs.edition }}
+          UPLOAD_TO_ALIST: 'true'
+          ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
+          ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
+          ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+          ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+          ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: prune

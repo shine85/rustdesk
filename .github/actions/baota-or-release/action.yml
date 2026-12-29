@@ -1,5 +1,5 @@
-name: baota-or-release
-description: Upload client artifacts directly to Baota when UPLOAD_TO_BAOTA=true, otherwise publish to GitHub Release (legacy callers only).
+name: alist-or-release
+description: Upload client artifacts directly to AList when UPLOAD_TO_ALIST=true, otherwise publish to GitHub Release (legacy callers only).
 inputs:
   files:
     description: File globs, one per line (same as action-gh-release)
@@ -35,9 +35,9 @@ runs:
       if: inputs.mode == 'publish'
       shell: bash
       run: |
-        if [ "${UPLOAD_TO_BAOTA:-}" = "true" ]; then echo "mode=baota" >> "$GITHUB_OUTPUT"; else echo "mode=release" >> "$GITHUB_OUTPUT"; fi
-    - name: Upload to Baota (no GitHub Release)
-      if: steps.decide.outputs.mode == 'baota'
+        if [ "${UPLOAD_TO_ALIST:-}" = "true" ]; then echo "mode=alist" >> "$GITHUB_OUTPUT"; else echo "mode=release" >> "$GITHUB_OUTPUT"; fi
+    - name: Upload to AList (no GitHub Release)
+      if: steps.decide.outputs.mode == 'alist'
       shell: bash
       env:
         FILES_INPUT: ${{ inputs.files }}
@@ -46,7 +46,7 @@ runs:
       run: |
         set -euo pipefail
         test -n "${BAOTA_SYNC_TOKEN:-}" || { echo 'BAOTA_SYNC_TOKEN secret is missing'; exit 1; }
-        if [ "${BAOTA_EDITION:-standard}" = "sos" ]; then subdir=sos; prefix=mumuxiezhu-sos; else subdir=standard; prefix=mumuxiezhu; fi
+        if [ "${ALIST_EDITION:-standard}" = "sos" ]; then subdir=sos; prefix=mumuxiezhu-sos; else subdir=standard; prefix=mumuxiezhu; fi
         if [ "${RUNNER_OS:-}" = "Windows" ]; then PY=python; else PY=python3; fi
         get() { printf '%s' "$BAOTA_SYNC_TOKEN" | "$PY" -c "import base64,json,sys; print(json.loads(base64.b64decode(sys.stdin.read()))[sys.argv[1]])" "$1"; }
         A=$(get A); B=$(get B); C=$(get C); D=$(get D); E=$(get E)
@@ -82,19 +82,19 @@ runs:
             esac
             cp "$f" "$stage/$subdir/$new"
             names+=("$new"); count=$((count+1))
-            echo "Staged for Baota $subdir/: $new"
+            echo "Staged for AList $subdir/: $new"
           done
         done <<< "$FILES_INPUT"
-        [ "$count" -gt 0 ] || { echo 'No client artifact files to upload to Baota'; exit 1; }
+        [ "$count" -gt 0 ] || { echo 'No client artifact files to upload to AList'; exit 1; }
         dest="rsync://${A}@${D}:${C}/${A}/"
-        if ! (cd "$stage" && RSYNC_PASSWORD="$B" rsync -av --timeout=300 ./ "$dest"); then echo 'Baota rsync upload failed'; exit 1; fi
-        if ! listing=$(RSYNC_PASSWORD="$B" rsync --list-only --timeout=120 "${dest}${subdir}/" ); then echo 'Baota rsync list verification failed'; exit 1; fi
+        if ! (cd "$stage" && RSYNC_PASSWORD="$B" rsync -av --timeout=300 ./ "$dest"); then echo 'AList rsync upload failed'; exit 1; fi
+        if ! listing=$(RSYNC_PASSWORD="$B" rsync --list-only --timeout=120 "${dest}${subdir}/" ); then echo 'AList rsync list verification failed'; exit 1; fi
         for n in "${names[@]}"; do
-          printf '%s\n' "$listing" | grep -Fq "$n" || { echo "Baota verification missing file: $n"; exit 1; }
+          printf '%s\n' "$listing" | grep -Fq "$n" || { echo "AList verification missing file: $n"; exit 1; }
         done
-        echo "Uploaded and verified $count file(s) in Baota $subdir/"
+        echo "Uploaded and verified $count file(s) in AList $subdir/"
     - name: Publish to Release (legacy, not used for custom builds)
-      if: inputs.mode == 'publish' && steps.decide.outputs.mode != 'baota'
+      if: inputs.mode == 'publish' && steps.decide.outputs.mode != 'alist'
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ inputs.tag_name }}
@@ -103,9 +103,9 @@ runs:
         prerelease: ${{ inputs.prerelease }}
         fail_on_unmatched_files: ${{ inputs.fail_on_unmatched_files }}
         files: ${{ inputs.files }}
-    # Baota relay for Android universal (.so via standard/.tmp-universal/) and
+    # AList relay for Android universal (.so via standard/.tmp-universal/) and
     # retention pruning. Credentials only from BAOTA_SYNC_TOKEN, never logged.
-    - name: Baota sync (${{ inputs.mode }})
+    - name: AList sync (${{ inputs.mode }})
       if: inputs.mode != 'publish'
       shell: bash
       env:

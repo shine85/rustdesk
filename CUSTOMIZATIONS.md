@@ -79,7 +79,7 @@
 ## 7. 上游同步
 
 - `.github/workflows/sync-upstream.yml` 定时/手动同步；合并时保留本地 `.github/workflows`，且强制删除上游带回的 `flutter-nightly.yml`/`flutter-tag.yml`。同步只合并，不自动触发编译。
-- 自动公开发布已关闭：`flutter-nightly.yml`（定时）与 `flutter-tag.yml`（tag push）已删除；`fdroid.yml` 已去掉 tag push、只留手动。产物只走手动 `build-custom.yml`（宝塔直传），仓库保持 Public。
+- 自动公开发布已关闭：`flutter-nightly.yml`（定时）与 `flutter-tag.yml`（tag push）已删除；`fdroid.yml` 已去掉 tag push、只留手动。产物只走手动 `build-custom.yml`（AList 网盘直传），仓库保持 Public。
 - 同步后复查：`src/common.rs`（注入/默认）、`src/lang.rs`（翻译层/页脚）、图标、各平台显示名、默认设置、去链接清理、MSI codepage、workflow 矩阵门控。
 
 - 2026-12-28 已合并上游 8cf22665d（24 个提交）：工作流整目录保留本地版，flutter/lib/common.dart 冲突块取上游白名单通用化、定制默认设置保留，提交带 [skip ci] 未编译。
@@ -88,16 +88,16 @@
 
 - 两版不并行；非代码失败只 Re-run failed jobs；代码问题清旧产物记录后重建。
 - 改代码前先清旧产物：旧 release 资产删除（tag 保留）、旧 Actions 记录删除。
-- 仓库保持 Public，不转 Private（fei 拍板）：源码不含真实服务器/密码/密钥，产物只走宝塔，GitHub 不留客户端产物；源码无敏感信息。Actions 记录按需清理。
+- 仓库保持 Public，不转 Private（fei 拍板）：源码不含真实服务器/密码/密钥，产物只走AList 网盘，GitHub 不留客户端产物；源码无敏感信息。Actions 记录按需清理。
 
 ## 9. 待实机确认
 
 - 各平台实装（品牌名、图标、页脚显示）、MSI 一次装到位、UDP 直连实际效果、API HTTPS、固定密码轮换（只换 Secrets，不写明文）。
 
-## 产物去向（宝塔直传，覆盖此前 Release 描述）
+## 产物去向（AList 网盘直传，覆盖此前 Release 描述）
 
-- 各平台 job 编译后直接 rsync 上传宝塔服务器（standard/ 或 sos/ 子目录，文件名 mumuxiezhu-/mumuxiezhu-sos- 前缀），GitHub 不留产物：不进 GitHub Release、不留客户端 Actions artifacts。
-- 宝塔同步凭据只存 Secret `BAOTA_SYNC_TOKEN`（不写值）；日志不打印 token/密码/IP。上传或 rsync --list-only 验证失败则 job 标红。
-- 旧流程 Release 资产用手动 workflow `baota-transfer.yml`（tag=custom/custom-sos）转移到宝塔并验证后删除 GitHub 资产，tag 保留。
-- Android universal（standard 版）：三架构 job 除各自 apk 直传 `standard/` 外，把 `liblibrustdesk.so` 传宝塔临时目录 `standard/.tmp-universal/<arch>/`（arch=aarch64/armv7/x86_64）；universal job 从宝塔临时目录 rsync 拉回三架构 .so 打包合一包，改名 `mumuxiezhu-` 前缀直传 `standard/`，验证后删除临时目录的 .so（目录保留）。GitHub Release/artifacts 不留客户端产物和 .so；凭据只用 Secret `BAOTA_SYNC_TOKEN` 解码，日志不打印 token/密码/IP。
-- 产物保留：同版本只保留最新（同名覆盖）；版本升级后保留最后一份旧版 + 最新版，即宝塔 `standard/` 和 `sos/` 各自最多留两个版本。`build-custom.yml` 收尾 job `prune-baota`（needs build，全部平台含 universal 上传完才跑，避免并行 job 互删）列对应目录文件，按文件名版本号分组保留最新两个版本、删除更旧版本文件，删完 list 验证；不删目录（含 `standard/.tmp-universal/` 临时目录处理逻辑）。
+- 各平台 job 编译后直接 rsync 上传AList 网盘服务器（standard/ 或 sos/ 子目录，文件名 mumuxiezhu-/mumuxiezhu-sos- 前缀），GitHub 不留产物：不进 GitHub Release、不留客户端 Actions artifacts。
+- AList 网盘同步凭据只存 Secret `BAOTA_SYNC_TOKEN`（不写值）；日志不打印 token/密码/IP。上传或 rsync --list-only 验证失败则 job 标红。
+- 旧流程 Release 资产用手动 workflow `alist-transfer.yml`（tag=custom/custom-sos）转移到AList 网盘并验证后删除 GitHub 资产，tag 保留。
+- Android universal（standard 版）：三架构 job 除各自 apk 直传 `standard/` 外，把 `liblibrustdesk.so` 传AList 网盘临时目录 `standard/.tmp-universal/<arch>/`（arch=aarch64/armv7/x86_64）；universal job 从AList 网盘临时目录 rsync 拉回三架构 .so 打包合一包，改名 `mumuxiezhu-` 前缀直传 `standard/`，验证后删除临时目录的 .so（目录保留）。GitHub Release/artifacts 不留客户端产物和 .so；凭据只用 Secret `BAOTA_SYNC_TOKEN` 解码，日志不打印 token/密码/IP。
+- 产物保留：同版本只保留最新（同名覆盖）；版本升级后保留最后一份旧版 + 最新版，即AList 网盘 `standard/` 和 `sos/` 各自最多留两个版本。`build-custom.yml` 收尾 job `prune-alist`（needs build，全部平台含 universal 上传完才跑，避免并行 job 互删）列对应目录文件，按文件名版本号分组保留最新两个版本、删除更旧版本文件，删完 list 验证；不删目录（含 `standard/.tmp-universal/` 临时目录处理逻辑）。
