@@ -1,0 +1,68 @@
+name: AList Transfer (legacy release assets)
+
+# Manual migration: move existing GitHub Release assets (custom / custom-sos)
+# to AList /天翼盘/目目/<edition>/<version>/, size-verify each upload, then
+# delete the GitHub Release assets (tag kept). Replaces baota-transfer.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to migrate (custom or custom-sos)
+        required: true
+        default: custom
+      edition:
+        description: AList edition directory (standard or sos)
+        required: true
+        default: standard
+      confirm:
+        description: Type DELETE to also delete GitHub assets after verified upload
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
+      ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
+      ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release assets
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          gh release download "$TAG" --dir assets
+          ls -la assets
+      - name: Upload to AList with size verification
+        env:
+          EDITION: ${{ inputs.edition }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(assets/*)
+          [ "${#files[@]}" -gt 0 ] || { echo 'No assets downloaded'; exit 1; }
+          for f in "${files[@]}"; do
+            base=$(basename "$f")
+            ver=$(printf '%s' "$base" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
+            [ -n "$ver" ] || { echo "Cannot parse version from $base"; exit 1; }
+            python3 .github/scripts/alist.py upload --remote-dir "/$EDITION/$ver" "$f"
+          done
+      - name: Delete GitHub release assets (only when confirmed)
+        if: inputs.confirm == 'DELETE'
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          for f in assets/*; do
+            gh release delete-asset "$TAG" "$(basename "$f")" --yes
+          done
+          echo 'GitHub assets deleted; tag kept.'
