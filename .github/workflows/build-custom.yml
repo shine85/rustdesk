@@ -20,7 +20,7 @@ jobs:
     secrets: inherit
     with:
       # upload-artifact=true only enables the platform build/packaging jobs;
-      # with upload-to-alist=true every Publish step rsyncs directly to AList
+      # with upload-to-alist=true every Publish step uploads directly to AList
       # (standard/ or sos/) and client Actions artifacts are skipped.
       upload-artifact: true
       upload-to-alist: true
