@@ -1,0 +1,27 @@
+name: AList Test (small file round-trip)
+
+# Manual diagnostic only: logs in as the dedicated AList CI user and runs a
+# small upload / size-verify / download / remove round-trip under
+# /天翼盘/目目/.ci-test (removed afterwards). No build, no Release.
+# Credentials come from repository Secrets and are never printed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  alist-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
+      ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
+      ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check AList helper
+        run: python3 -m py_compile .github/scripts/alist.py
+      - name: AList API round-trip (small file)
+        run: python3 .github/scripts/alist.py test
