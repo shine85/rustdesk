@@ -2,7 +2,7 @@ name: AList Transfer (legacy release assets)
 
 # Manual migration: move existing GitHub Release assets (custom / custom-sos)
 # to AList /天翼盘/目目/<edition>/<version>/, size-verify each upload, then
-# delete the GitHub Release assets (tag kept). Replaces baota-transfer.
+# delete the GitHub Release assets (tag kept).
 on:
   workflow_dispatch:
     inputs:
