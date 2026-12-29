@@ -166,7 +166,7 @@ class AList:
         conn.putheader("File-Path", urllib.parse.quote(remote))
         conn.putheader("Content-Length", str(size))
         conn.putheader("Content-Type", "application/octet-stream")
-        conn.putheader("As-Task", "false")
+        conn.putheader("As-Task", "false"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
         conn.endheaders()
         with open(local, "rb") as f:
             while True:
