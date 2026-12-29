@@ -62,7 +62,7 @@ class AList:
         if os.environ.get("GITHUB_ACTIONS"):
             print(f"::add-mask::{self.token}")
 
-    def _request(self, method, path, payload=None, auth=True, timeout=180):
+    def _request(self, method, path, payload=None, auth=True, timeout=180, attempt=1):
         body = None
         headers = {"Content-Type": "application/json"}
         if payload is not None:
@@ -79,7 +79,7 @@ class AList:
         except urllib.error.HTTPError as e:
             raw = e.read()
         except Exception as e:  # network error; message has no credentials
-            raise RuntimeError(f"{method} {path} failed: {e}")
+            time.sleep(5 * attempt); return self._request(method, path, payload, auth, timeout, attempt + 1) if attempt < 5 else (_ for _ in ()).throw(RuntimeError(f"{method} {path} failed: {e}"))
         try:
             obj = json.loads(raw.decode("utf-8", "replace"))
         except ValueError:
@@ -91,7 +91,7 @@ class AList:
         return obj.get("data")
 
     def mkdir(self, path):
-        self._request("POST", "/api/fs/mkdir", {"path": norm(path)})
+        info = self.get(path); _ = None if (info and info.get("is_dir")) else self._request("POST", "/api/fs/mkdir", {"path": norm(path)})
 
     def list(self, path):
         data = self._request("POST", "/api/fs/list", {
