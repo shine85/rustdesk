@@ -171,7 +171,7 @@ class AList:
         conn.putheader("File-Path", urllib.parse.quote(remote))
         conn.putheader("Content-Length", str(size + len(head) + len(tail)))
         conn.putheader("Content-Type", "multipart/form-data; boundary=" + boundary)
-        conn.putheader("As-Task", "false"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
+        conn.putheader("As-Task", "true"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
         conn.endheaders(); conn.send(head)
         with open(local, "rb") as f:
             while True:
