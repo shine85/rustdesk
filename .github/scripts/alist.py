@@ -137,7 +137,7 @@ class AList:
                 if existing is not None:
                     self.remove(remote_dir, [name])
                 self._put(local, remote, size)
-                for _ in range(10):
+                for _ in range(200):
                     info = self.get(remote)
                     if info is not None and int(info.get("size") or -1) == size:
                         log(f"uploaded {name} ({size} bytes) -> {remote}")
@@ -166,7 +166,7 @@ class AList:
         conn.putheader("File-Path", urllib.parse.quote(remote))
         conn.putheader("Content-Length", str(size))
         conn.putheader("Content-Type", "application/octet-stream")
-        conn.putheader("As-Task", "false"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
+        conn.putheader("As-Task", "true"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
         conn.endheaders()
         with open(local, "rb") as f:
             while True:
