@@ -253,7 +253,7 @@ class AList:
     def test(self):
         remote_dir = join(self.root, ".ci-test")
         local = "alist-ci-test.bin"
-        payload = (b"alist-ci-test\n" * 1000)[:12345]
+        payload = (b"alist-ci-test\n" * ((int(os.environ.get("ALIST_TEST_BYTES", "12345")) // 14) + 1))[:int(os.environ.get("ALIST_TEST_BYTES", "12345"))]
         with open(local, "wb") as f:
             f.write(payload)
         try:
