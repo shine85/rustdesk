@@ -161,20 +161,25 @@ class AList:
             conn = http.client.HTTPConnection(
                 parsed.hostname, parsed.port or 80, timeout=3600)
         prefix = parsed.path.rstrip("/")
-        conn.putrequest("PUT", prefix + "/api/fs/put")
+        boundary = "----alistformboundary"
+        crlf = chr(13) + chr(10)
+        filename = remote.rsplit("/", 1)[-1]
+        head = ("--" + boundary + crlf + "Content-Disposition: form-data; name=" + chr(34) + "file" + chr(34) + "; filename=" + chr(34) + filename + chr(34) + crlf + "Content-Type: application/octet-stream" + crlf + crlf).encode()
+        tail = (crlf + "--" + boundary + "--" + crlf).encode()
+        conn.putrequest("POST", prefix + "/api/fs/form")
         conn.putheader("Authorization", self.token)
         conn.putheader("File-Path", urllib.parse.quote(remote))
-        conn.putheader("Content-Length", str(size))
-        conn.putheader("Content-Type", "application/octet-stream")
+        conn.putheader("Content-Length", str(size + len(head) + len(tail)))
+        conn.putheader("Content-Type", "multipart/form-data; boundary=" + boundary)
         conn.putheader("As-Task", "true"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
-        conn.endheaders()
+        conn.endheaders(); conn.send(head)
         with open(local, "rb") as f:
             while True:
                 chunk = f.read(8 * 1024 * 1024)
                 if not chunk:
                     break
                 conn.send(chunk)
-        resp = conn.getresponse()
+        conn.send(tail); resp = conn.getresponse()
         raw = resp.read()
         conn.close()
         try:
