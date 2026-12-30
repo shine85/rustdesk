@@ -180,7 +180,7 @@ class AList:
         try:
             obj = json.loads(raw.decode("utf-8", "replace"))
         except ValueError:
-            raise RuntimeError(f"PUT /api/fs/put: HTTP {resp.status}, non-JSON")
+            body = raw[:500].decode("utf-8", "replace"); info = self.get(remote); return None if (info and int(info.get("size") or -1) == size) else (_ for _ in ()).throw(RuntimeError(f"PUT /api/fs/put: HTTP {resp.status}, non-JSON body={body!r}"))
         if obj.get("code") != 200:
             raise RuntimeError(
                 f"PUT /api/fs/put: code={obj.get('code')} "
