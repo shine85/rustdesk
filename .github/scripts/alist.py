@@ -166,12 +166,12 @@ class AList:
         filename = remote.rsplit("/", 1)[-1]
         head = ("--" + boundary + crlf + "Content-Disposition: form-data; name=" + chr(34) + "file" + chr(34) + "; filename=" + chr(34) + filename + chr(34) + crlf + "Content-Type: application/octet-stream" + crlf + crlf).encode()
         tail = (crlf + "--" + boundary + "--" + crlf).encode()
-        conn.putrequest("POST", prefix + "/api/fs/form")
+        conn.putrequest("PUT", prefix + "/api/fs/form")
         conn.putheader("Authorization", self.token)
         conn.putheader("File-Path", urllib.parse.quote(remote))
         conn.putheader("Content-Length", str(size + len(head) + len(tail)))
         conn.putheader("Content-Type", "multipart/form-data; boundary=" + boundary)
-        conn.putheader("As-Task", "true"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
+        conn.putheader("As-Task", "false"); conn.putheader("Last-Modified", str(int(os.path.getmtime(local) * 1000)))
         conn.endheaders(); conn.send(head)
         with open(local, "rb") as f:
             while True:
