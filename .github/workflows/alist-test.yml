@@ -12,6 +12,7 @@ on:
         type: choice
         options: [put, form]
         default: put
+      size_bytes: {description: Test payload size in bytes, type: string, default: '12345'}
 
 permissions:
   contents: read
@@ -24,6 +25,7 @@ jobs:
       ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
       ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
       ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+      ALIST_TEST_BYTES: ${{ inputs.size_bytes }}
       ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
     steps:
       - uses: actions/checkout@v4
