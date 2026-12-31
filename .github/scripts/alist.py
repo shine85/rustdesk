@@ -3,7 +3,7 @@
 
 Credentials come from the environment (ALIST_BASE_URL, ALIST_USERNAME,
 ALIST_PASSWORD, ALIST_REMOTE_DIR) and are never printed. All remote paths
-are relative to the CI user's AList base path (/天翼盘/目目), so the
+are relative to the CI user's AList base path (/自编译远程协助客户端), so the
 artifact root is "/" here, with standard/ and sos/ below it.
 """
 import argparse

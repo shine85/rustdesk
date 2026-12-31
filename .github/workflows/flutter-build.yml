@@ -34,13 +34,13 @@ env:
   RD_EDITION: "${{ inputs.edition }}"
   UPLOAD_TO_ALIST: "${{ inputs.upload-to-alist }}"
   ALIST_EDITION: "${{ inputs.edition }}"
-  ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-  ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-  ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-  ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
-  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+  ALIST_BASE_URL: https://pan.fyy.cc.cd
+  ALIST_USERNAME: ci-rustdesk
+  ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+  ALIST_REMOTE_DIR: /
+
+
+
   RD_APP_NAME: "${{ vars.RD_APP_NAME }}"
   RD_ALLOW_REMOTE_CONFIG_MODIFICATION: "Y"
   RD_ALLOW_HIDE_CM: "Y"
@@ -1767,10 +1767,10 @@ jobs:
         uses: ./.github/actions/alist-or-release
         env:
           UPLOAD_TO_ALIST: ${{ inputs.upload-to-alist }}
-          ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-          ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-          ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-          ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+          ALIST_BASE_URL: https://pan.fyy.cc.cd
+          ALIST_USERNAME: ci-rustdesk
+          ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+          ALIST_REMOTE_DIR: /
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: upload-so
@@ -1994,10 +1994,10 @@ jobs:
         uses: ./.github/actions/alist-or-release
         env:
           UPLOAD_TO_ALIST: ${{ inputs.upload-to-alist }}
-          ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-          ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-          ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-          ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+          ALIST_BASE_URL: https://pan.fyy.cc.cd
+          ALIST_USERNAME: ci-rustdesk
+          ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+          ALIST_REMOTE_DIR: /
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: download-so
@@ -2129,10 +2129,10 @@ jobs:
         uses: ./.github/actions/alist-or-release
         env:
           UPLOAD_TO_ALIST: ${{ inputs.upload-to-alist }}
-          ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-          ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-          ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-          ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+          ALIST_BASE_URL: https://pan.fyy.cc.cd
+          ALIST_USERNAME: ci-rustdesk
+          ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+          ALIST_REMOTE_DIR: /
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: cleanup-so

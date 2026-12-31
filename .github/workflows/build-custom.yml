@@ -40,10 +40,10 @@ jobs:
         uses: ./.github/actions/alist-or-release
         env:
           UPLOAD_TO_ALIST: 'true'
-          ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-          ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-          ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-          ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+          ALIST_BASE_URL: https://pan.fyy.cc.cd
+          ALIST_USERNAME: ci-rustdesk
+          ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+          ALIST_REMOTE_DIR: /
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: prune

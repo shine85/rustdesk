@@ -1,8 +1,8 @@
-name: AList Test (small file round-trip)
+name: OpenList Test (30MB round-trip)
 
 # Manual diagnostic only: logs in as the dedicated AList CI user and runs a
 # small upload / size-verify / download / remove round-trip under
-# /天翼盘/目目/.ci-test (removed afterwards). No build, no Release.
+# /自编译远程协助客户端/.ci-test (removed afterwards). No build, no Release.
 # Credentials come from repository Secrets and are never printed.
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
         type: choice
         options: [put, form]
         default: put
-      size_bytes: {description: Test payload size in bytes, type: string, default: '12345'}
+      size_bytes: {description: Test payload size in bytes, type: string, default: '31457280'}
 
 permissions:
   contents: read
@@ -22,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-      ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-      ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+      ALIST_BASE_URL: https://pan.fyy.cc.cd
+      ALIST_USERNAME: ci-rustdesk
+      ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
       ALIST_TEST_BYTES: ${{ inputs.size_bytes }}
-      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+      ALIST_REMOTE_DIR: /
     steps:
       - uses: actions/checkout@v4
       - name: Syntax-check AList helper

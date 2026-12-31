@@ -1,7 +1,7 @@
 name: AList Transfer (legacy release assets)
 
 # Manual migration: move existing GitHub Release assets (custom / custom-sos)
-# to AList /天翼盘/目目/<edition>/<version>/, size-verify each upload, then
+# to AList /自编译远程协助客户端/<edition>/<version>/, size-verify each upload, then
 # delete the GitHub Release assets (tag kept).
 on:
   workflow_dispatch:
@@ -28,10 +28,10 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      ALIST_BASE_URL: ${{ secrets.ALIST_BASE_URL }}
-      ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
-      ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
-      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+      ALIST_BASE_URL: https://pan.fyy.cc.cd
+      ALIST_USERNAME: ci-rustdesk
+      ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
+      ALIST_REMOTE_DIR: /
     steps:
       - uses: actions/checkout@v4
       - name: Download release assets

@@ -1,5 +1,5 @@
 name: alist-or-release
-description: Upload client artifacts to AList (/天翼盘/目目/<edition>/<version>/) when UPLOAD_TO_ALIST=true, otherwise publish to GitHub Release (legacy callers only). Custom builds always use AList; upload/verify failure fails the job, no Release fallback.
+description: Upload client artifacts to AList (/自编译远程协助客户端/<edition>/<version>/) when UPLOAD_TO_ALIST=true, otherwise publish to GitHub Release (legacy callers only). Custom builds always use AList; upload/verify failure fails the job, no Release fallback.
 inputs:
   files:
     description: File globs, one per line (same as action-gh-release)
@@ -77,7 +77,7 @@ runs:
         ver="${VERSION:-}"
         if [ -z "$ver" ]; then ver=$(basename "${staged[0]}" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true); fi
         [ -n "$ver" ] || { echo 'Cannot determine version for AList subdir'; exit 1; }
-        "$PY" "$GITHUB_WORKSPACE/.github/scripts/r2_then_alist.py" --remote-dir "/$subdir/$ver" "${staged[@]}"
+        "$PY" "$GITHUB_WORKSPACE/.github/scripts/alist.py" upload --remote-dir "/$subdir/$ver" "${staged[@]}"
         echo "Uploaded and size-verified $count file(s) in AList $subdir/$ver/"
     - name: Publish to Release (legacy, not used for custom builds)
       if: inputs.mode == 'publish' && steps.decide.outputs.mode != 'alist'
