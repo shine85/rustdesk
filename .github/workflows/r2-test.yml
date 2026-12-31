@@ -26,19 +26,20 @@ jobs:
       ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
       ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
       ALIST_TOKEN: ${{ secrets.ALIST_TOKEN }}
+      ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
     steps:
       - uses: actions/checkout@v4
       - name: Guard free tier, 30MB via R2 to AList, delete R2
         run: |
           set -euo pipefail
-          test -n "$R2_ACCESS_KEY_ID" && test -n "$R2_SECRET_ACCESS_KEY" && test -n "$R2_ENDPOINT"
+          test -n "$R2_ACCESS_KEY_ID" && test -n "$R2_SECRET_ACCESS_KEY" && test -n "$R2_ENDPOINT" && test -n "$ALIST_REMOTE_DIR"
           aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --output json > /tmp/list.json
           total=$(python3 -c "import json;print(sum(c['Size'] for c in json.load(open('/tmp/list.json')).get('Contents') or []))")
           echo "R2 current bytes: $total"
           test "$total" -lt 2000000000 || { echo '::error::R2 bucket >=2GB, stop to stay in free tier'; exit 1; }
           head -c 31457280 /dev/urandom > r2-30mb.bin
           sha256sum r2-30mb.bin
-          python3 .github/scripts/r2_then_alist.py --remote-dir /rustdesk/r2-test r2-30mb.bin
+          python3 .github/scripts/r2_then_alist.py --remote-dir "$ALIST_REMOTE_DIR/r2-test" r2-30mb.bin
           aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --output json > /tmp/list2.json
           python3 -c "import json,sys; n=len(json.load(open('/tmp/list2.json')).get('Contents') or []); print('R2 objects after:',n); sys.exit(0 if n==0 else 1)"
           echo 'R2 30MB round-trip + AList + delete verified; bucket empty.'
