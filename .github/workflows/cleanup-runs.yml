@@ -1,0 +1,39 @@
+name: Cleanup Actions Runs (keep 2)
+
+# After every compile (Build Custom RustDesk completes, success or failure),
+# delete old Actions run records, keeping only the latest 2 runs per workflow
+# (including this cleanup workflow itself). In-progress/queued runs are
+# never deleted; they count toward the 2 kept.
+on:
+  workflow_run:
+    workflows: ["Build Custom RustDesk"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency: cleanup-actions-runs
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEEP: "2"
+    steps:
+      - name: Keep latest 2 runs per workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="${{ github.repository }}"
+          gh api "repos/$repo/actions/workflows?per_page=100" --jq '.workflows[] | "\(.id) \(.name)"' | while read -r wid wname; do
+            ids=$(gh api "repos/$repo/actions/workflows/$wid/runs?per_page=100" --jq ".workflow_runs[$KEEP:][] | select(.status == \"completed\") | .id")
+            for rid in $ids; do
+              echo "delete run $rid (workflow: $wname)"
+              gh api -X DELETE "repos/$repo/actions/runs/$rid" || true
+            done
+          done
+          echo "cleanup done: kept latest $KEEP runs per workflow"
