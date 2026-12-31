@@ -38,6 +38,9 @@ env:
   ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
   ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
   ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
   RD_APP_NAME: "${{ vars.RD_APP_NAME }}"
   RD_ALLOW_REMOTE_CONFIG_MODIFICATION: "Y"
   RD_ALLOW_HIDE_CM: "Y"
@@ -1768,6 +1771,9 @@ jobs:
           ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
           ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
           ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: upload-so
@@ -1995,6 +2001,9 @@ jobs:
           ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
           ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
           ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: download-so
@@ -2130,6 +2139,9 @@ jobs:
           ALIST_USERNAME: ${{ secrets.ALIST_USERNAME }}
           ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
           ALIST_REMOTE_DIR: ${{ secrets.ALIST_REMOTE_DIR }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           ALIST_EDITION: ${{ inputs.edition }}
         with:
           mode: cleanup-so
