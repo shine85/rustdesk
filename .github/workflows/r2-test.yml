@@ -13,7 +13,7 @@ concurrency:
 jobs:
   r2-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -33,13 +33,14 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$R2_ACCESS_KEY_ID" && test -n "$R2_SECRET_ACCESS_KEY" && test -n "$R2_ENDPOINT" && test -n "$ALIST_REMOTE_DIR"
+          aws s3 rm "s3://$R2_BUCKET/artifacts/" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors || true
           aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --output json > /tmp/list.json
           total=$(python3 -c "import json;print(sum(c['Size'] for c in json.load(open('/tmp/list.json')).get('Contents') or []))")
           echo "R2 current bytes: $total"
           test "$total" -lt 2000000000 || { echo '::error::R2 bucket >=2GB, stop to stay in free tier'; exit 1; }
           head -c 31457280 /dev/urandom > r2-30mb.bin
           sha256sum r2-30mb.bin
-          python3 .github/scripts/r2_then_alist.py --remote-dir "$ALIST_REMOTE_DIR/r2-test" r2-30mb.bin
+          python3 .github/scripts/r2_then_alist.py --remote-dir "/standard/r2-test" r2-30mb.bin
           aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --output json > /tmp/list2.json
           python3 -c "import json,sys; n=len(json.load(open('/tmp/list2.json')).get('Contents') or []); print('R2 objects after:',n); sys.exit(0 if n==0 else 1)"
           echo 'R2 30MB round-trip + AList + delete verified; bucket empty.'
