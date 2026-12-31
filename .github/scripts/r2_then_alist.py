@@ -34,14 +34,14 @@ def presign(key, ak, sk, ep, expires=7200):
     return f"{ep.rstrip('/')}{uri}?{qs}&X-Amz-Signature={sig}"
 def offline_pull(remote_dir, items, ak, sk, ep):
     import alist as A
-    c = A.AListClient(); c.login()
+    c = A.AList(); c.login()
     dest = A.join(c.root, remote_dir); c.mkdir(dest)
     for name, key, size in items:
         try: c.remove(dest, [name])
         except Exception: pass
         url = presign(key, ak, sk, ep)
         r = c._request("POST", "/api/fs/add_offline_download", {"path": dest, "urls": [url], "tool": "SimpleHttp", "delete_policy": "delete_on_upload_succeed"})
-        log("offline download queued", name, r.get("message"))
+        log("offline download queued", name, r)
         deadline = time.time() + 1500
         while time.time() < deadline:
             time.sleep(10)
