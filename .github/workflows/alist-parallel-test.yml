@@ -1,0 +1,42 @@
+name: AList Parallel Upload Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ALIST_BASE_URL: https://pan.fyy.cc.cd
+  ALIST_USERNAME: ci-rustdesk
+  ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+  ALIST_REMOTE_DIR: /
+jobs:
+  upload:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022, macos-latest]
+        idx: [1, 2, 3, 4]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        shell: bash
+        run: python3 -m py_compile .github/scripts/alist.py || python -m py_compile .github/scripts/alist.py
+      - name: Parallel upload 20MB
+        shell: bash
+        run: |
+          set -e
+          PY=python3; command -v python3 >/dev/null || PY=python
+          head -c 20971520 /dev/urandom > "parallel-${{ matrix.os }}-${{ matrix.idx }}.bin" 2>/dev/null || dd if=/dev/urandom of="parallel-${{ matrix.os }}-${{ matrix.idx }}.bin" bs=1048576 count=20
+          for i in 1 2 3; do cp "parallel-${{ matrix.os }}-${{ matrix.idx }}.bin" "parallel-${{ matrix.os }}-${{ matrix.idx }}-$i.bin"; done
+          "$PY" .github/scripts/alist.py upload --remote-dir "standard/.tmp-parallel-test" parallel-${{ matrix.os }}-${{ matrix.idx }}.bin parallel-${{ matrix.os }}-${{ matrix.idx }}-1.bin parallel-${{ matrix.os }}-${{ matrix.idx }}-2.bin parallel-${{ matrix.os }}-${{ matrix.idx }}-3.bin
+          "$PY" .github/scripts/alist.py list "" standard/.tmp-parallel-test
+  verify:
+    needs: upload
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List and cleanup test dir
+        run: |
+          python3 .github/scripts/alist.py list "" standard standard/.tmp-parallel-test
+          python3 .github/scripts/alist.py remove "standard/.tmp-parallel-test"
+          python3 .github/scripts/alist.py list "" standard sos/1.5.5
