@@ -77,7 +77,7 @@ runs:
         ver="${VERSION:-}"
         if [ -z "$ver" ]; then ver=$(basename "${staged[0]}" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true); fi
         [ -n "$ver" ] || { echo 'Cannot determine version for AList subdir'; exit 1; }
-        "$PY" "$GITHUB_WORKSPACE/.github/scripts/alist.py" upload --remote-dir "/$subdir/$ver" "${staged[@]}"
+        "$PY" "$GITHUB_WORKSPACE/.github/scripts/alist.py" upload --remote-dir "$subdir/$ver" "${staged[@]}"
         echo "Uploaded and size-verified $count file(s) in AList $subdir/$ver/"
     - name: Publish to Release (legacy, not used for custom builds)
       if: inputs.mode == 'publish' && steps.decide.outputs.mode != 'alist'
@@ -107,18 +107,18 @@ runs:
           upload-so)
             [ -f "$FILES" ] || { echo "missing $FILES"; exit 1; }
             stage=$(mktemp -d); cp "$FILES" "$stage/liblibrustdesk.so"
-            "$PY" "$script" upload --remote-dir "/standard/.tmp-universal/$ARCH" "$stage/liblibrustdesk.so"
+            "$PY" "$script" upload --remote-dir "standard/.tmp-universal/$ARCH" "$stage/liblibrustdesk.so"
             ;;
           download-so)
-            "$PY" "$script" download --remote-dir "/standard/.tmp-universal/aarch64" --local-dir "flutter/android/app/src/main/jniLibs/arm64-v8a" liblibrustdesk.so
-            "$PY" "$script" download --remote-dir "/standard/.tmp-universal/armv7" --local-dir "flutter/android/app/src/main/jniLibs/armeabi-v7a" liblibrustdesk.so
-            "$PY" "$script" download --remote-dir "/standard/.tmp-universal/x86_64" --local-dir "flutter/android/app/src/main/jniLibs/x86_64" liblibrustdesk.so
+            "$PY" "$script" download --remote-dir "standard/.tmp-universal/aarch64" --local-dir "flutter/android/app/src/main/jniLibs/arm64-v8a" liblibrustdesk.so
+            "$PY" "$script" download --remote-dir "standard/.tmp-universal/armv7" --local-dir "flutter/android/app/src/main/jniLibs/armeabi-v7a" liblibrustdesk.so
+            "$PY" "$script" download --remote-dir "standard/.tmp-universal/x86_64" --local-dir "flutter/android/app/src/main/jniLibs/x86_64" liblibrustdesk.so
             ;;
           cleanup-so)
-            "$PY" "$script" remove "/standard/.tmp-universal"
+            "$PY" "$script" remove "standard/.tmp-universal"
             ;;
           prune)
-            "$PY" "$script" prune --keep 2 standard sos
+            "$PY" "$script" prune --keep 2 standard sos; "$PY" "$script" remove "C:" || true
             ;;
           *) echo "unknown mode: $MODE"; exit 1 ;;
         esac
