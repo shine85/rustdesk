@@ -6,7 +6,7 @@ permissions:
 env:
   ALIST_BASE_URL: https://pan.fyy.cc.cd
   ALIST_USERNAME: ci-rustdesk
-  ALIST_PASSWORD: ${{ secrets.ALIST_PASSWORD }}
+  ALIST_PASSWORD: ${{ secrets.OPENLIST_PASSWORD }}
   ALIST_REMOTE_DIR: /
 jobs:
   upload:
