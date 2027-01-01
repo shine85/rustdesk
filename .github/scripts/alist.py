@@ -36,7 +36,7 @@ def join(*parts):
     out = ""
     for part in parts:
         if part:
-            out += "/" + str(part).strip("/")
+            p = str(part).replace("\", "/").strip("/"); die(f"refusing Windows drive path as remote path: {part!r} (Git Bash/MSYS converted a leading-slash arg?)") if re.match(r"^[A-Za-z]:/", p) else None; out += "/" + p
     return out or "/"
 
 
