@@ -34,7 +34,7 @@ jobs:
       - name: List remote dirs
         if: inputs.method == 'list'
         run: python3 .github/scripts/alist.py list "" standard standard/1.5.5 sos sos/1.5.5
-      - name: Remove stray C: dir and list again
+      - name: Remove stray C dir and list again
         if: inputs.method == 'cleanup'
         run: python3 .github/scripts/alist.py list "" standard sos/1.5.5; python3 .github/scripts/alist.py remove "C:"; python3 .github/scripts/alist.py list "" standard sos/1.5.5
       - name: AList API round-trip via /api/fs/put (small file)
