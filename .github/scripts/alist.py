@@ -292,7 +292,7 @@ def main():
     p = sub.add_parser("prune")
     p.add_argument("--keep", type=int, default=2)
     p.add_argument("editions", nargs="+")
-    sub.add_parser("test")
+    sub.add_parser("test"); p = sub.add_parser("list"); p.add_argument("paths", nargs="+")
     args = parser.parse_args()
     client = AList()
     client.login()
@@ -312,8 +312,8 @@ def main():
     elif args.cmd == "prune":
         for edition in args.editions:
             client.prune(edition, args.keep)
-    elif args.cmd == "test":
-        client.test()
+    elif args.cmd in ("list", "test"):
+        [log(path + ": " + (", ".join(sorted(i["name"] for i in client.list(join(client.root, path)))) if client.get(join(client.root, path)) else "<missing>")) for path in getattr(args, "paths", [])]; client.test() if args.cmd == "test" else None
 
 
 if __name__ == "__main__":
