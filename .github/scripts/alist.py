@@ -45,7 +45,7 @@ class AList:
         self.base = os.environ.get("ALIST_BASE_URL", "").rstrip("/")
         self.username = os.environ.get("ALIST_USERNAME", "")
         self.password = os.environ.get("ALIST_PASSWORD", "")
-        self.root = norm(os.environ.get("ALIST_REMOTE_DIR", "/"))
+        self.root = norm(os.environ.get("ALIST_REMOTE_DIR", "/")); self.root = "/" if re.match(r"^/?[A-Za-z]:/Program Files/Git/?$", self.root) else self.root
         if not self.base or not self.username or not self.password:
             die("ALIST_BASE_URL / ALIST_USERNAME / ALIST_PASSWORD must be set")
         self.token = None
