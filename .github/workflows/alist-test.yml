@@ -10,7 +10,7 @@ on:
       method:
         description: Upload method to test
         type: choice
-        options: [put, form]
+        options: [put, form, cleanup, list]
         default: put
       size_bytes: {description: Test payload size in bytes, type: string, default: '31457280'}
 
@@ -31,6 +31,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Syntax-check AList helper
         run: python3 -m py_compile .github/scripts/alist.py .github/scripts/alist_form_test.py
+      - name: List remote dirs
+        if: inputs.method == 'list'
+        run: python3 .github/scripts/alist.py list "" standard standard/1.5.5 sos sos/1.5.5
+      - name: Remove stray C: dir and list again
+        if: inputs.method == 'cleanup'
+        run: python3 .github/scripts/alist.py list "" standard sos/1.5.5; python3 .github/scripts/alist.py remove "C:"; python3 .github/scripts/alist.py list "" standard sos/1.5.5
       - name: AList API round-trip via /api/fs/put (small file)
         if: inputs.method == 'put'
         run: python3 .github/scripts/alist.py test
