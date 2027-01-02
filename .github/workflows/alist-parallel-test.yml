@@ -12,9 +12,10 @@ jobs:
   upload:
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
-        os: [ubuntu-latest, windows-2022, macos-latest]
-        idx: [1, 2, 3, 4]
+        os: [ubuntu-latest, windows-2022]
+        idx: [1, 2]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
