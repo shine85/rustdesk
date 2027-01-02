@@ -85,7 +85,7 @@ class AList:
         except ValueError:
             raise RuntimeError(f"{method} {path}: non-JSON response")
         if obj.get("code") == 401 and auth and attempt < 10:
-            self.token = None; time.sleep(min(30, 2 * attempt)); return self._request(method, path, payload, auth, timeout, attempt + 1)
+            self.token = None; time.sleep(60 + (os.getpid() % 120) + 30 * attempt); return self._request(method, path, payload, auth, timeout, attempt + 1)
         if obj.get("code") != 200:
             raise RuntimeError(
                 f"{method} {path}: code={obj.get('code')} "
@@ -189,7 +189,7 @@ class AList:
         except ValueError:
             body = raw[:500].decode("utf-8", "replace"); info = self.get(remote); return None if (info and int(info.get("size") or -1) == size) else (_ for _ in ()).throw(RuntimeError(f"PUT /api/fs/put: HTTP {resp.status}, non-JSON body={body!r}"))
         if obj.get("code") == 401 and auth and attempt < 10:
-            self.token = None; time.sleep(min(30, 2 * attempt)); return self._request(method, path, payload, auth, timeout, attempt + 1)
+            self.token = None; time.sleep(60 + (os.getpid() % 120) + 30 * attempt); return self._request(method, path, payload, auth, timeout, attempt + 1)
         if obj.get("code") != 200:
             raise RuntimeError(
                 f"PUT /api/fs/put: code={obj.get('code')} "
